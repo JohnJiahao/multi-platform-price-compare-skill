@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>跨平台比价 & 高德路线一键唤端台</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1a1d24;
+      --sub: #5f6672;
+      --primary: #1677ff;
+      --primary-bg: #e8f2ff;
+      --border: #e5e8ef;
+      --warn-bg: #fff7e6;
+      --warn-border: #ffd591;
+      --warn-text: #ad4e00;
+      --ok: #00b578;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      line-height: 1.5;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    .banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 13px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    h1 { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .subtitle { font-size: 13px; color: var(--sub); margin-bottom: 12px; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .tab {
+      border: 1px solid var(--border);
+      background: #f9fafc;
+      padding: 8px 4px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      color: var(--sub);
+    }
+    .tab.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .form-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 15px;
+      outline: none;
+      background: #fff;
+    }
+    input:focus, textarea:focus { border-color: var(--primary); }
+    .city-input { width: 34%; flex-shrink: 0; }
+    .copy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #f7f9fc;
+      border: 1px dashed #c8d4e6;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-top: 6px;
+      gap: 8px;
+    }
+    .copy-text {
+      font-size: 14px;
+      font-weight: 600;
+      word-break: break-all;
+      color: var(--text);
+    }
+    .btn-small {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .app-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+      text-align: left;
+      transition: transform 0.08s ease;
+    }
+    .app-btn:active { transform: scale(0.98); background: #f5f8ff; }
+    .app-btn.highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #e8f3ff 0%, #f2f8ff 100%);
+      border-color: #91caff;
+    }
+    .app-name { font-size: 15px; font-weight: 700; color: var(--text); }
+    .app-tip { font-size: 12px; color: var(--sub); margin-top: 3px; }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(20, 24, 31, 0.92);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+      max-width: 90%;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; }
+    .stop-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .stop-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fafbfd;
+      gap: 8px;
+    }
+    .stop-name { font-size: 14px; font-weight: 600; }
+    .checklist { font-size: 13px; color: var(--sub); padding-left: 18px; }
+    .checklist li { margin-bottom: 5px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="banner">
+    💡 <b>手机唤起提示</b>：若在豆包 / 微信内置网页点击后未拉起 App，请点右上角 <b>⋯ → 在浏览器中打开</b>，即可一键直跳你手机里的各平台 App。
+  </div>
+
+  <div class="card">
+    <h1>跨平台比价 & 高德路线跳板</h1>
+    <div class="subtitle">零安装 · 点击任意平台自动复制关键词并唤起手机 App</div>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-type="hotel">🏨 酒店</button>
+      <button class="tab" data-type="trip">✈️ 机票/火车</button>
+      <button class="tab" data-type="food">🍔 外卖</button>
+      <button class="tab" data-type="route">🗺️ 高德路线</button>
+    </div>
+
+    <div id="search-box">
+      <div class="form-row">
+        <input id="cityInput" class="city-input" type="text" placeholder="城市(如上海)" />
+        <input id="queryInput" type="text" placeholder="精准酒店名 / 航班 / 餐品名" />
+      </div>
+      <div class="copy-bar">
+        <span class="copy-text" id="copyPreview">输入或从 AI 链接自动带入关键词</span>
+        <button class="btn-small" id="copyOnlyBtn">复制关键词</button>
+      </div>
+    </div>
+
+    <div id="route-box" class="hidden">
+      <div class="form-row">
+        <input id="routeCityInput" class="city-input" type="text" placeholder="城市(如上海)" />
+        <select id="routeModeSelect">
+          <option value="walk">🚶 步行 (Citywalk)</option>
+          <option value="ride">🚲 骑车 (共享单车)</option>
+          <option value="car">🚗 开车 (自驾)</option>
+        </select>
+      </div>
+      <textarea id="stopsInput" rows="2" placeholder="用逗号分隔顺路打卡点，如：武康大楼,安福路,静安寺,外滩观景平台"></textarea>
+      <div class="copy-bar" style="margin-top:8px;">
+        <span class="copy-text" id="routeImportPreview">高德行程导入文本将在此生成</span>
+        <button class="btn-small" id="copyRouteBtn">复制行程导入高德</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" id="platformsCard">
+    <div class="section-title" id="platformTitle">一键复制并打开对应 App 比价</div>
+    <div class="grid" id="appGrid"></div>
+  </div>
+
+  <div class="card hidden" id="routeStopsCard">
+    <div class="section-title">高德地图逐站一键定位 / 导航</div>
+    <div class="stop-list" id="stopList"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">⚡ 10 秒防坑与截图核价闭环</div>
+    <ul class="checklist" id="tipsList"></ul>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      let currentType = params.get("type") || (params.get("stops") ? "route" : "hotel");
+      if (!["hotel", "trip", "food", "route"].includes(currentType)) currentType = "hotel";
+
+      const cityInput = document.getElementById("cityInput");
+      const queryInput = document.getElementById("queryInput");
+      const routeCityInput = document.getElementById("routeCityInput");
+      const routeModeSelect = document.getElementById("routeModeSelect");
+      const stopsInput = document.getElementById("stopsInput");
+      const copyPreview = document.getElementById("copyPreview");
+      const routeImportPreview = document.getElementById("routeImportPreview");
+      const appGrid = document.getElementById("appGrid");
+      const stopList = document.getElementById("stopList");
+      const tipsList = document.getElementById("tipsList");
+      const searchBox = document.getElementById("search-box");
+      const routeBox = document.getElementById("route-box");
+      const platformsCard = document.getElementById("platformsCard");
+      const routeStopsCard = document.getElementById("routeStopsCard");
+      const toastEl = document.getElementById("toast");
+
+      const initCity = params.get("city") || "";
+      const initQuery = params.get("q") || params.get("keyword") || "";
+      const initMode = params.get("mode") || "walk";
+      const initStops = params.get("stops") || "";
+
+      cityInput.value = initCity;
+      queryInput.value = initQuery;
+      routeCityInput.value = initCity;
+      if (["walk", "ride", "car"].includes(initMode)) routeModeSelect.value = initMode;
+      stopsInput.value = initStops;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2200);
+      }
+
+      async function copyText(text) {
+        if (!text) return false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            return true;
+          }
+        } catch (_) {}
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (_) {}
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function launchApp(schemeUrl, fallbackWebUrl, copyStr, appName) {
+        copyText(copyStr).then((copied) => {
+          showToast((copied ? "已复制「" + copyStr + "」，" : "") + "正在打开" + appName + "…");
+        });
+        if (!schemeUrl) {
+          window.location.href = fallbackWebUrl;
+          return;
+        }
+        const start = Date.now();
+        window.location.href = schemeUrl;
+        if (fallbackWebUrl) {
+          setTimeout(() => {
+            if (!document.hidden && Date.now() - start < 2500) {
+              window.location.href = fallbackWebUrl;
+            }
+          }, 1400);
+        }
+      }
+
+      function getCombinedQuery() {
+        const c = cityInput.value.trim();
+        const q = queryInput.value.trim();
+        return (c && q && !q.includes(c)) ? (c + " " + q) : (q || c);
+      }
+
+      function buildPlatforms(type) {
+        const city = cityInput.value.trim();
+        const q = queryInput.value.trim();
+        const full = getCombinedQuery();
+        const encQ = encodeURIComponent(q || full || "酒店");
+        const encFull = encodeURIComponent(full || "酒店");
+        const encCity = encodeURIComponent(city);
+        const bdFallback = (plat) => "https://m.baidu.com/s?word=" + encodeURIComponent((full || "") + " " + plat);
+        const amapSearch = "https://uri.amap.com/search?keyword=" + encQ + "&city=" + encCity + "&callnative=1&src=travel-skill";
+
+        if (type === "hotel") {
+          return [
+            {
+              name: "🗺️ 高德地图（一页看 5 台聚合价）",
+              tip: "免切换！直接并排看携程/飞猪/美团/同程/去哪儿报价",
+              highlight: true,
+              scheme: "",
+              web: amapSearch,
+            },
+            {
+              name: "🐬 携程旅行",
+              tip: "自动复制店名并拉起携程 App（核对含早/免费取消）",
+              scheme: "ctrip://",
+              web: bdFallback("携程酒店"),
+            },
+            {
+              name: "🐷 飞猪 / 淘宝",
+              tip: "拉起搜索并看 88VIP 券、店铺券与里程抵扣",
+              scheme: "taobao://s.taobao.com?q=" + encFull,
+              web: bdFallback("飞猪酒店"),
+            },
+            {
+              name: "🦘 美团酒店",
+              tip: "直接拉起美团酒店搜索（对比直订价与团购券）",
+              scheme: "imeituan://www.meituan.com/hotel/search?q=" + encQ,
+              web: bdFallback("美团酒店"),
+            },
+            {
+              name: "🚄 智行出行",
+              tip: "自动复制店名并拉起智行 App（看车票联订酒店券）",
+              scheme: "suanya://",
+              web: "https://www.suanya.com/",
+            },
+            {
+              name: "🐟 同程旅行",
+              tip: "自动复制店名并拉起同程 App（看黑鲸/新客立减）",
+              scheme: "tongcheng://",
+              web: bdFallback("同程旅行酒店"),
+            },
+            {
+              name: "🐪 去哪儿旅行",
+              tip: "自动复制店名并拉起去哪儿 App（核对立即确认）",
+              scheme: "qunarphone://",
+              web: bdFallback("去哪儿酒店"),
+            },
+          ];
+        }
+
+        if (type === "trip") {
+          return [
+            {
+              name: "🚆 铁路 12306（火车票官方基准）",
+              tip: "火车票唯一官方基准价，没票优先用官方免费候补",
+              highlight: true,
+              scheme: "cn.12306://",
+              web: "https://kyfw.12306.cn/otn/leftTicket/init",
+            },
+            {
+              name: "🐬 携程（机票 / 火车票）",
+              tip: "自动复制行程并拉起携程（关闭默认保险/接送机券）",
+              scheme: "ctrip://",
+              web: bdFallback("携程机票"),
+            },
+            {
+              name: "🐷 飞猪 / 淘宝（机票 / 火车票）",
+              tip: "核对航司旗舰店直营价与 88VIP 优惠",
+              scheme: "flypigtravels://",
+              web: bdFallback("飞猪机票"),
+            },
+            {
+              name: "🚄 智行出行（机票 / 火车票）",
+              tip: "拉起智行 App（付款前务必取消加速包/保障包）",
+              scheme: "suanya://",
+              web: "https://www.suanya.com/",
+            },
+            {
+              name: "🐟 同程旅行（机票 / 火车票）",
+              tip: "拉起同程 App（关闭默认勾选延误险/权益包）",
+              scheme: "tongcheng://",
+              web: bdFallback("同程机票"),
+            },
+            {
+              name: "🐪 去哪儿（机票 / 火车票）",
+              tip: "低价机票重点核对免费托运行李额与退改签费率",
+              scheme: "qunarphone://",
+              web: bdFallback("去哪儿机票"),
+            },
+          ];
+        }
+
+        return [
+          {
+            name: "🦘 美团外卖（直接带词搜索）",
+            tip: "直达美团外卖搜索页 → 点到结算页截图（留意准时宝/打包费）",
+            highlight: true,
+            scheme: "meituanwaimai://waimai.meituan.com/search?query=" + encQ,
+            web: "",
+          },
+          {
+            name: "💙 饿了么",
+            tip: "自动复制餐品/店名并拉起饿了么 → 点到结算页截图",
+            scheme: "eleme://",
+            web: "",
+          },
+          {
+            name: "🐶 京东（京东外卖）",
+            tip: "自动复制餐品/店名并拉起京东 App → 点到结算页截图",
+            scheme: "openapp.jdmobile://",
+            web: "",
+          },
+        ];
+      }
+
+      function renderTips(type) {
+        const tipsMap = {
+          hotel: [
+            "先点第 1 个「高德地图」一次看齐 5 家报价，再挑最低的 2 家点进 App 看会员券后价。",
+            "硬条件（洗衣机/棋牌室/海景房）务必点开酒店「设施服务」核实：区分房内独立洗衣机 vs 公区洗衣房。",
+            "拿不准哪家真便宜？把 2~3 个 App 的结算页截屏发回 DeepSeek / 豆包，3 秒算清含早与退改差异！"
+          ],
+          trip: [
+            "火车票全网票面价统一以 12306 为准，任何付费抢票加速包均不建议买。",
+            "机票统一比「裸票 + 机建燃油 + 托运行李」总价，付款前取消默认勾选的航意险/延误险。",
+            "把各平台机票结算页截图发回 AI，可自动帮你揪出隐藏搭售和退改坑。"
+          ],
+          food: [
+            "外卖神券强绑定个人账号，点上面 3 个按钮依次打开选同款餐品到「提交订单/结算页」各截 1 张图。",
+            "把 3 张结算页截图一次性发回 DeepSeek / 豆包说「帮我比价」，自动拆解打包费刺客与真实到手价！"
+          ],
+          route: [
+            "点「复制行程导入高德」后，打开高德地图 App → 路线/旅游规划即可粘贴生成整日路书。",
+            "也可以直接点下方每一站的「高德打开」，按步行/骑车/开车逐站导航，绝不走回头路。"
+          ]
+        };
+        tipsList.innerHTML = "";
+        (tipsMap[type] || []).forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          tipsList.appendChild(li);
+        });
+      }
+
+      function render() {
+        document.querySelectorAll(".tab").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.type === currentType);
+        });
+
+        renderTips(currentType);
+
+        if (currentType === "route") {
+          searchBox.classList.add("hidden");
+          platformsCard.classList.add("hidden");
+          routeBox.classList.remove("hidden");
+          routeStopsCard.classList.remove("hidden");
+
+          const city = routeCityInput.value.trim();
+          const modeLabel = { walk: "步行", ride: "骑车", car: "开车" }[routeModeSelect.value] || "步行";
+          const rawStops = stopsInput.value.replace(/、/g, ",").replace(/，/g, ",").split(",");
+          const stops = rawStops.map((s) => s.trim()).filter(Boolean);
+          const importStr = (city ? city : "") + "打卡路线（" + modeLabel + "）：" + (stops.length ? stops.join(" -> ") : "请在上方输入打卡点");
+          routeImportPreview.textContent = importStr;
+
+          stopList.innerHTML = "";
+          stops.forEach((stop, idx) => {
+            const row = document.createElement("div");
+            row.className = "stop-item";
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "stop-name";
+            nameSpan.textContent = (idx + 1) + ". " + stop;
+            const btn = document.createElement("button");
+            btn.className = "btn-small";
+            btn.textContent = "高德打开";
+            btn.addEventListener("click", () => {
+              const url = "https://uri.amap.com/search?keyword=" + encodeURIComponent(stop) + "&city=" + encodeURIComponent(city) + "&callnative=1&src=travel-skill";
+              window.location.href = url;
+            });
+            row.appendChild(nameSpan);
+            row.appendChild(btn);
+            stopList.appendChild(row);
+          });
+          return;
+        }
+
+        searchBox.classList.remove("hidden");
+        platformsCard.classList.remove("hidden");
+        routeBox.classList.add("hidden");
+        routeStopsCard.classList.add("hidden");
+
+        const copyStr = queryInput.value.trim() || getCombinedQuery();
+        copyPreview.textContent = copyStr ? ("当前关键词：" + copyStr) : "输入或从 AI 链接自动带入关键词";
+
+        appGrid.innerHTML = "";
+        buildPlatforms(currentType).forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "app-btn" + (item.highlight ? " highlight" : "");
+          const title = document.createElement("div");
+          title.className = "app-name";
+          title.textContent = item.name;
+          const tip = document.createElement("div");
+          tip.className = "app-tip";
+          tip.textContent = item.tip;
+          btn.appendChild(title);
+          btn.appendChild(tip);
+          btn.addEventListener("click", () => {
+            const targetCopy = queryInput.value.trim() || getCombinedQuery();
+            launchApp(item.scheme, item.web, targetCopy, item.name.replace(/^[^\s]+\s/, ""));
+          });
+          appGrid.appendChild(btn);
+        });
+      }
+
+      document.querySelectorAll(".tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          currentType = btn.dataset.type;
+          render();
+        });
+      });
+
+      [cityInput, queryInput, routeCityInput, routeModeSelect, stopsInput].forEach((el) => {
+        el.addEventListener("input", render);
+        el.addEventListener("change", render);
+      });
+
+      document.getElementById("copyOnlyBtn").addEventListener("click", () => {
+        const s = queryInput.value.trim() || getCombinedQuery();
+        copyText(s).then(() => showToast(s ? "已复制：" + s : "请先输入关键词"));
+      });
+
+      document.getElementById("copyRouteBtn").addEventListener("click", () => {
+        copyText(routeImportPreview.textContent).then(() => showToast("已复制行程文本，打开高德地图粘贴即可！"));
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
