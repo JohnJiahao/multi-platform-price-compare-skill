@@ -65,9 +65,14 @@ def build_hotel_links(
                 "check_tip": "核实硬条件设施栏，并留意低价代理商是否立即确认和可免费取消",
             },
             {
-                "name": "同程",
+                "name": "同程旅行",
                 "url": f"https://www.ly.com/hotel/search?q={q}",
                 "check_tip": "核实设施标签、黑鲸/新客立减与退改规则",
+            },
+            {
+                "name": "智行出行",
+                "url": "https://www.suanya.com/",
+                "check_tip": "手机智行出行 App 内核对车票联订酒店券与满减，务必取消默认勾选的保障险/会员包",
             },
             {
                 "name": "高德酒店",
@@ -101,7 +106,7 @@ def build_flight_links(origin: str, dest: str, date: str = "") -> dict:
                 "check_tip": "低价特惠票重点看免费托运行李额与退改费用",
             },
             {
-                "name": "同程机票",
+                "name": "同程旅行机票",
                 "url": f"https://www.ly.com/flights/home?q={q}",
                 "check_tip": "关闭默认勾选的航意险/延误险/权益包",
             },
@@ -130,7 +135,7 @@ def build_train_links(origin: str, dest: str, date: str = "") -> dict:
                 "check_tip": "全网统一官方票价基准，无票直接用官方候补（优先级最高）",
             },
             {
-                "name": "智行出行 / 携程 / 飞猪 / 去哪儿 / 同程",
+                "name": "智行出行 / 同程旅行 / 携程 / 飞猪 / 去哪儿",
                 "url": "https://www.12306.cn/index/",
                 "check_tip": "仅当领到真实无门槛立减券且手动取消所有加速包/保险后低于 12306 才值得买",
             },
