@@ -1,0 +1,59 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ "main" ]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build Signed APK
+        working-directory: android-app
+        run: |
+          gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../TravelCompareAssistant.apk
+          ls -lh ../TravelCompareAssistant.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TravelCompareAssistant-APK
+          path: TravelCompareAssistant.apk
+
+      - name: Publish APK to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: "智比出行 · 个人纯净安卓版 APK"
+          body: |
+            ### 📱 智比出行 · 个人纯净安卓版 (`TravelCompareAssistant.apk`)
+            - **电脑关机可用**：100% 独立运行在你的安卓手机本地。
+            - **零风险纯净架构**：仅申请基础 `INTERNET` 联网权限，**不申请无障碍自动点击、不后台读屏、不爬大厂接口**，主力账号 0 封号风险，手机银行 0 报警。
+            - **四大核心模块**：
+              1. **查酒店/机火**：AI + 高德官方接口核验硬条件（带洗衣机/棋牌室/海景房，没有就是没有绝不编造）+ 原生一键拉起高德（5台聚合价）、美团、携程、飞猪/淘宝、智行出行、同程旅行、去哪儿、12306。
+              2. **截图秒算账**：一键拉起美团外卖/饿了么/京东外卖，相册选 2~4 张结算页截图自动高清拼接，3 秒拆解打包费、配送费、满减神券与准时宝/保险暗坑。
+              3. **攻略与高德路线**：小红书热门打卡路线去水排雷，支持步行/骑车/开车一键原生启动手机高德地图分段导航，无缝联动顺路商圈酒店比价。
+              4. **密钥与私人密码锁**：支持完全免费的智谱 `glm-4-flash` / `glm-4v-flash`、阿里云百炼、DeepSeek 与高德免费 Key，纯本机沙盒保存，可设私人启动密码锁。
+          files: TravelCompareAssistant.apk

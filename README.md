@@ -1,10 +1,11 @@
-# 跨平台比价 & 酒店精准筛选 & 高德旅游路线规划（自用手机桌面 Web App + Skill）
+# 智比出行 · 跨平台比价 & 酒店精准筛选 & 高德旅游路线规划（安卓纯净 App + Skill）
 
-一套专为**个人日常安全自用（0 封号风险、0 无障碍敏感权限、0 法律风险）**设计的全能出行与外卖比价工具。
+一套专为**个人日常出行省钱（电脑关机可用、零封号风险、零无障碍危险权限）**打造的安卓手机 App 与 AI 技能包：
 
-> 🚀 **全新升级：独立「手机桌面 Web App（PWA）」已上线！**
-> 彻底脱离豆包/微信内置浏览器的唤端拦截与中文链接截断，自带私人访问密码锁（`APP_PIN`）、高德官方实时酒店库与真坐标分段导航、安卓官方 `intent://` 原生直唤各平台 App、以及前端自动拼图压缩的外卖结算页 3 秒识图算账！
-> 👉 **手机桌面 Web App 3 分钟免费部署与领 Key 指南**：请直接查看 **[`WEBAPP_DEPLOY.md`](./WEBAPP_DEPLOY.md)**（本地也可直接运行 `python local_server.py` 秒开体验）。
+- 📱 **安卓手机直接下载安装包（GitHub Actions 云端自动编译）**：  
+  **[👉 点击下载 `TravelCompareAssistant.apk`（智比出行 · 个人纯净版）](https://github.com/JohnJiahao/multi-platform-price-compare-skill/releases/download/latest-apk/TravelCompareAssistant.apk)**
+  - 仅含基础 `INTERNET` 联网权限（不申请无障碍、不后台读屏、不爬大厂接口，主力号 0 封号，银行软件 0 报警）。
+  - 安装后在右下角「密钥与安全」填入**完全免费**的智谱 AI Key（`glm-4-flash` 免费联网 + `glm-4v-flash` 免费多图识图）和可选的**高德开放平台免费 Web Key** 即可独立使用，无需开电脑！
 
 ---
 
