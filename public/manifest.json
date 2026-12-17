@@ -1,0 +1,19 @@
+{
+  "name": "随身比价与高德攻略管家",
+  "short_name": "比价管家",
+  "description": "个人自用跨平台酒店硬设施筛选、外卖截图秒算实付、小红书去水攻略与高德真导航桌面应用",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fb",
+  "theme_color": "#1677ff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

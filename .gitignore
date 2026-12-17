@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.zip
+.env
+.env.*
+.dev.vars
+*.local

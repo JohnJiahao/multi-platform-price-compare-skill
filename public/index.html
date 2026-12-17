@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1677ff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>随身比价与高德攻略管家</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <img src="./icon.svg" alt="logo" class="brand-logo" />
+        <div>
+          <div class="brand-title">比价 & 攻略管家</div>
+        </div>
+        <span class="brand-badge">纯自用·零风险</span>
+      </div>
+      <div class="top-actions">
+        <button id="installBtn" class="icon-btn install hidden">📲 装到桌面</button>
+        <button id="settingsBtn" class="icon-btn">🔐 口令/配置</button>
+      </div>
+    </header>
+
+    <main class="main-area">
+      <!-- TAB 1: HOTEL & TRIP -->
+      <section id="tab-hotel">
+        <div class="card">
+          <div class="card-title">🏨 酒店硬条件精准筛 + 跨平台真唤起</div>
+          <div class="card-desc">基于高德官方真实酒店库 + AI 核验设施（没有就是没有，绝不瞎编），一键拉起高德 5 台聚合比价及各平台 App。</div>
+
+          <div class="field-row">
+            <input id="hotelCity" type="text" placeholder="城市(如青岛)" style="width:36%;flex-shrink:0;" value="上海" />
+            <input id="hotelKeyword" type="text" placeholder="商圈 / 品牌(如静安寺 亚朵)" value="静安寺" />
+          </div>
+
+          <span class="label">点击勾选硬性设施/房型条件（严格核实不编造）：</span>
+          <div class="chips" id="featureChips">
+            <span class="chip active" data-feat="带洗衣机">🧺 带洗衣机</span>
+            <span class="chip" data-feat="带棋牌室/麻将房">🀄 带棋牌室</span>
+            <span class="chip" data-feat="海景房/江景房">🌊 海景/江景房</span>
+            <span class="chip" data-feat="免费停车场">🅿️ 免费停车</span>
+            <span class="chip" data-feat="充电桩">⚡ 充电桩</span>
+            <span class="chip" data-feat="含早餐">🍳 含早餐</span>
+          </div>
+
+          <div class="field-col">
+            <input id="hotelCustomFeat" type="text" placeholder="补充要求(可选，如：预算400内、近地铁、客房独立洗衣机)" />
+          </div>
+
+          <button id="searchHotelBtn" class="primary-btn">🔍 核实硬条件并生成跨平台比价卡</button>
+        </div>
+
+        <div id="hotelResultArea"></div>
+
+        <div class="card">
+          <div class="card-title">✈️ 机票 & 🚆 12306 火车票快捷跨平台台</div>
+          <div class="card-desc">火车票以 12306 官方票价为基准（拒买加速包）；点击下方按钮自动复制行程并直接唤起手机对应 App。</div>
+          <div class="field-row">
+            <input id="tripQuery" type="text" placeholder="输入行程，如：上海虹桥 到 北京南 12月25日" />
+          </div>
+          <div class="ota-grid" id="quickTripGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SCREENSHOT COMPARE -->
+      <section id="tab-shot" class="hidden">
+        <div class="card">
+          <div class="card-title">📸 结算页多截图 3 秒算实付冠军</div>
+          <div class="card-desc">0 打字、0 封号风险！选 2~4 张美团/饿了么/京东外卖（或携程/飞猪/智行/高德/同程）结算页截图，自动拼图拆解打包费、满减神券与默认搭售险。</div>
+
+          <input id="shotInput" type="file" accept="image/*" multiple class="hidden" />
+          <div id="uploadZone" class="upload-zone">
+            <div class="upload-icon">🖼️</div>
+            <div style="font-weight:700;font-size:14.5px;color:#0958d9;">点击选择 2~4 张平台结算页截图</div>
+            <div style="font-size:12px;color:#646c7a;margin-top:4px;">手机本地自动高清压缩拼图，省流量秒上传</div>
+          </div>
+
+          <div id="thumbRow" class="thumb-row hidden"></div>
+
+          <div class="field-col">
+            <input id="shotNote" type="text" placeholder="可选备注(如：不吃早餐也可、或核对是否同一套餐)" />
+          </div>
+
+          <button id="analyzeShotBtn" class="primary-btn" disabled>⚡ 开始拆解费用并对比谁最划算</button>
+        </div>
+
+        <div id="shotResultArea"></div>
+
+        <div class="card">
+          <div class="card-title">🍔 外卖选餐快捷拉起</div>
+          <div class="card-desc">输入想吃的店名/餐品，点按钮自动复制并拉起手机里的 3 个外卖 App 到结算页截屏：</div>
+          <div class="field-row">
+            <input id="foodQuery" type="text" placeholder="如：麦当劳 板烧鸡腿堡" />
+          </div>
+          <div class="ota-grid" id="quickFoodGrid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: TRAVEL ROUTE & AMAP -->
+      <section id="tab-route" class="hidden">
+        <div class="card">
+          <div class="card-title">🗺️ 热门打卡去水攻略 + 高德真坐标导航</div>
+          <div class="card-desc">汇总小红书等高赞口碑路线，剔除绕路软广，高德官方接口逐站校验真实坐标与距离，一键唤起手机高德步行/骑车/开车导航。</div>
+
+          <div class="field-row">
+            <input id="routeCity" type="text" placeholder="目的地(如上海)" value="上海" style="width:45%;" />
+            <select id="routeDays" style="width:55%;">
+              <option value="1">游玩 1 天（精华不累）</option>
+              <option value="2" selected>游玩 2 天（经典周末）</option>
+              <option value="3">游玩 3 天（深度顺路）</option>
+            </select>
+          </div>
+
+          <span class="label">选择高德行程出行方式：</span>
+          <div class="chips" id="modeChips">
+            <span class="chip active" data-mode="walk">🚶 步行 Citywalk</span>
+            <span class="chip" data-mode="ride">🚲 骑车 (共享单车)</span>
+            <span class="chip" data-mode="car">🚗 开车自驾 (含停车/限行)</span>
+          </div>
+
+          <div class="field-col">
+            <input id="routePref" type="text" placeholder="偏好(可选，如：热门拍照机位、本帮菜、避开排队网红坑)" />
+          </div>
+
+          <button id="planRouteBtn" class="primary-btn">✨ 生成顺路攻略 + 高德分段真导航</button>
+        </div>
+
+        <div id="routeResultArea"></div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAV -->
+    <nav class="bottom-nav">
+      <div class="bottom-nav-inner">
+        <button class="nav-item active" data-tab="hotel">
+          <span class="nav-ic">🏨</span>
+          <span>选酒店/比价</span>
+        </button>
+        <button class="nav-item" data-tab="shot">
+          <span class="nav-ic">📸</span>
+          <span>截图秒算</span>
+        </button>
+        <button class="nav-item" data-tab="route">
+          <span class="nav-ic">🗺️</span>
+          <span>攻略&高德</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- SETTINGS / PIN MODAL -->
+  <div id="settingsModal" class="modal-mask hidden">
+    <div class="modal-sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div style="font-size:17px;font-weight:700;">🔐 私人访问口令 & 接口配置</div>
+        <button id="closeModalBtn" class="secondary-btn">关闭</button>
+      </div>
+      <div id="serverStatusBadge" style="font-size:12.5px;color:#646c7a;margin-bottom:12px;">
+        正在检测服务端配置状态…
+      </div>
+
+      <div class="field-col">
+        <label class="label">私人访问口令（APP_PIN，防外人盗用你的额度）：</label>
+        <input id="pinInput" type="password" placeholder="输入你在云端或本地设定的私人密码" />
+      </div>
+
+      <details id="localKeysBox" style="margin-bottom:14px;">
+        <summary style="font-size:13px;font-weight:600;color:#1677ff;cursor:pointer;margin-bottom:8px;">
+          ⚙️ 本地直测 / 自定义临时 Key（若云端已配环境变量可留空）
+        </summary>
+        <div class="field-col">
+          <label class="label">大模型服务商：</label>
+          <select id="providerSelect">
+            <option value="zhipu">智谱 BigModel（推荐：glm-4-flash 与 glm-4v-flash 永久免费）</option>
+            <option value="dashscope">阿里云百炼（通义千问 qwen-plus + qwen-vl-plus）</option>
+            <option value="gemini">Google Gemini（gemini-2.5-flash）</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label class="label">大模型 API Key（仅保存在你本人手机本地，随请求加密转发）：</label>
+          <input id="aiKeyInput" type="password" placeholder="云端已配 AI_API_KEY 则无需填写" />
+        </div>
+        <div class="field-col">
+          <label class="label">高德开放平台 Web 服务 Key（免费申请，查真酒店与真坐标）：</label>
+          <input id="amapKeyInput" type="password" placeholder="云端已配 AMAP_WEB_KEY 则无需填写" />
+        </div>
+      </details>
+
+      <button id="saveSettingsBtn" class="primary-btn">💾 保存到本机浏览器</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>
