@@ -49,7 +49,26 @@ description: >-
    - `❓ 未查到明确标注`：公开检索信息不足，无法确认，必须如实写明「未查到明确标注，下单前请点开酒店设施栏或致电前台核实」，**绝对禁止为了给推荐而编造“有”**！
 3. **确实找不到就直说**：若在用户指定商圈或预算内没有找到满足全部硬条件的酒店，直接说明「未找到明确满足 [XX] 条件的酒店」，再客观给出放宽商圈/预算后的备选，绝不强行凑单。
 
-### 3. 比价输出规范（手机竖屏友好）
+### 3. 手机直达链接模板（免运行 Python，豆包 / DeepSeek 可直接拼出）
+当运行环境无法执行 Python 脚本（如手机豆包、DeepSeek App）时，AI **直接按下列模板生成可点击的 Markdown 链接**（注意：链接括号内不可留空格，中文建议 URL 编码或替换空格为 `%20`），让用户点一下直接跳进对应平台省去重复打字：
+
+- **高德聚合酒店 / 打卡点直达（最优先，尝试直接唤起手机高德 App）**：
+  `https://uri.amap.com/search?keyword={精准店名或POI名}&city={城市}&callnative=1&src=travel-skill`
+- **携程酒店**：`https://hotels.ctrip.com/hotels/list?keyword={酒店名}`
+- **飞猪酒店**：`https://hotel.fliggy.com/hotel_list3.htm?keywords={城市}%20{酒店名}`
+- **美团酒店**：`https://hotel.meituan.com/search/?q={城市}%20{酒店名}`
+- **去哪儿酒店**：`https://hotel.qunar.com/cn/search/?q={城市}%20{酒店名}`
+- **同程旅行酒店**：`https://www.ly.com/hotel/search?q={城市}%20{酒店名}`
+- **携程机票**：`https://flights.ctrip.com/online/channel/domestic?q={出发地}%20{目的地}%20{日期}`
+- **飞猪机票**：`https://sjipiao.fliggy.com/flight_search_result.htm?q={出发地}%20{目的地}%20{日期}`
+- **去哪儿机票**：`https://flight.qunar.com/?q={出发地}%20{目的地}%20{日期}`
+- **同程旅行机票**：`https://www.ly.com/flights/home?q={出发地}%20{目的地}%20{日期}`
+- **12306 官方（火车票基准）**：`https://kyfw.12306.cn/otn/leftTicket/init`
+- **智行出行**：提示打开手机智行出行 App 搜同店/同航班（[官网入口](https://www.suanya.com/)），并提醒关闭默认勾选的抢票包/保障险。
+- **外卖（美团 / 饿了么 / 京东外卖）**：直接提示在手机对应 App 点到结算页各截 1 张图，一次性发回触发「模式 A」3 秒算实付最低价。
+- *(提示用户：若豆包/微信内置浏览器拦截跳转高德或携程 App，点页面右上角「在系统浏览器中打开」即可直唤 App。)*
+
+### 4. 比价输出规范（手机竖屏友好）
 1. **一句话结论**（置顶）：推荐平台 + 最终到手价 + 节省金额 + 关键差异提醒。
 2. **精简对比表**（严格 ≤ 4 列，避免手机横滑）：
    - 酒店：`平台/酒店 | 房型与硬条件核验 | 到手总价 | 备注/坑点`
