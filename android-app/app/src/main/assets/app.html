@@ -332,7 +332,7 @@
 
   <!-- Top Header -->
   <div class="topbar">
-    <div class="topbar-title">智比出行 v1.1 · 同屏真搜版</div>
+    <div class="topbar-title">智比出行 v1.2 · 同屏真搜版</div>
     <div class="topbar-badge" id="apiStatusBadge">检查配置中</div>
   </div>
 
@@ -439,21 +439,22 @@
   <div id="page-settings" class="page">
     <div class="card">
       <div class="card-title">🔑 AI 接口配置（仅保存在你手机本地）</div>
-      <div class="hint">强烈推荐默认的 <b>智谱 AI</b>：官方赠送的 <code>glm-4-flash</code>（联网搜索）与 <code>glm-4v-flash</code>（截图核价）<b>完全免费</b>！</div>
+      <div class="hint">已全面支持 <b>DeepSeek 官方原生识图（<code>deepseek-flash</code>）</b>！同时也支持完全免费的 <b>智谱 AI</b>（自带联网搜索 + 免费识图）与阿里云百炼。</div>
 
       <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">选择 AI 服务商</label>
       <select id="cfgProvider" style="margin-bottom:10px;">
-        <option value="zhipu">智谱 AI（推荐 · 免费联网 + 免费多图识图）</option>
-        <option value="qwen">阿里云百炼（通义千问 qwen-plus + qwen-vl）</option>
-        <option value="deepseek">DeepSeek 官方（仅支持文本攻略/筛店，不支持传图）</option>
+        <option value="deepseek">DeepSeek 官方（deepseek-flash 原生识图 + 文本分析）</option>
+        <option value="zhipu">智谱 AI（免费 glm-4-flash 联网 + glm-4v-flash 识图）</option>
+        <option value="qwen">阿里云百炼（通义千问 qwen-plus + qwen-vl-max）</option>
       </select>
 
       <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">AI API Key</label>
-      <input id="cfgAiKey" type="password" placeholder="粘贴你的 API Key" style="margin-bottom:8px;" />
+      <input id="cfgAiKey" type="password" placeholder="粘贴你的 DeepSeek / 智谱 / 百炼 API Key" style="margin-bottom:8px;" />
       <div class="row">
-        <button class="btn-outline" style="flex:1;" onclick="openUrl('https://bigmodel.cn/usercenter/proj-mgmt/apikeys')">去智谱免费领 Key</button>
-        <button class="btn-outline" style="flex:1;" id="btnTestAi">⚡ 测试 AI 连接</button>
+        <button class="btn-outline" style="flex:1;" onclick="openUrl('https://platform.deepseek.com/api_keys')">去 DeepSeek 拿 Key</button>
+        <button class="btn-outline" style="flex:1;" onclick="openUrl('https://bigmodel.cn/usercenter/proj-mgmt/apikeys')">去智谱领免费 Key</button>
       </div>
+      <button class="btn-outline" style="width:100%;margin-bottom:4px;" id="btnTestAi">⚡ 测试 AI 连接</button>
     </div>
 
     <div class="card">
@@ -556,20 +557,20 @@
     // ==================== Settings & PIN Lock ====================
     function refreshBadge() {
       const key = getPref("ai_key", "").trim();
-      const prov = getPref("ai_provider", "zhipu");
-      const mapName = { zhipu: "智谱已配", qwen: "百炼已配", deepseek: "DS已配" };
+      const prov = getPref("ai_provider", "deepseek");
+      const mapName = { deepseek: "DS已配(含识图)", zhipu: "智谱已配", qwen: "百炼已配" };
       const badge = document.getElementById("apiStatusBadge");
       if (key) {
         badge.textContent = "✅ " + (mapName[prov] || "AI已就绪");
         badge.style.background = "rgba(0, 181, 120, 0.35)";
       } else {
-        badge.textContent = "⚙️ 点右下角配免费Key";
+        badge.textContent = "⚙️ 点右下角配Key";
         badge.style.background = "rgba(255, 143, 31, 0.45)";
       }
     }
 
     function initSettings() {
-      document.getElementById("cfgProvider").value = getPref("ai_provider", "zhipu");
+      document.getElementById("cfgProvider").value = getPref("ai_provider", "deepseek");
       document.getElementById("cfgAiKey").value = getPref("ai_key", "");
       document.getElementById("cfgAmapKey").value = getPref("amap_key", "");
       const savedPin = getPref("app_pin", "");
@@ -922,11 +923,11 @@
     }
 
     async function callAiModel({ systemPrompt, userPrompt, imageDataUrl, enableSearch }) {
-      const provider = getPref("ai_provider", "zhipu");
+      const provider = getPref("ai_provider", "deepseek");
       const apiKey = getPref("ai_key", "").trim();
       if (!apiKey) {
         switchTab("settings");
-        throw new Error("请先在「密钥与安全」页填入免费 API Key");
+        throw new Error("请先在「密钥与安全」页填入你的 DeepSeek / 智谱 / 百炼 API Key");
       }
 
       let url = "";
@@ -987,18 +988,31 @@
           };
         }
       } else {
-        if (imageDataUrl) {
-          throw new Error("DeepSeek 官方 API 暂不支持图片识图，请在设置中切换为免费的「智谱 AI」或「阿里云百炼」");
-        }
         url = "https://api.deepseek.com/chat/completions";
-        payload = {
-          model: "deepseek-chat",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt }
-          ],
-          temperature: 0.3
-        };
+        if (imageDataUrl) {
+          payload = {
+            model: "deepseek-flash",
+            messages: [
+              {
+                role: "user",
+                content: [
+                  { type: "text", text: systemPrompt + "\n\n" + userPrompt },
+                  { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }
+                ]
+              }
+            ],
+            temperature: 0.2
+          };
+        } else {
+          payload = {
+            model: "deepseek-chat",
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt }
+            ],
+            temperature: 0.3
+          };
+        }
       }
 
       const res = await nativeHttp("POST", url, {
