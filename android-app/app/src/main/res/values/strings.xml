@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">智比出行</string>
+    <string name="acc_service_desc">仅在你点击「自动跨App查价」按钮时，代替手指依次打开你勾选的旅游App搜索指定酒店与房型（单人间/双人间/家庭房）价格并汇总；平时绝不后台读屏，遇到登录或验证码立即暂停由你本人操作，用完可随时关闭。</string>
+</resources>

@@ -17,6 +17,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Base64;
 import android.util.TypedValue;
@@ -58,6 +59,18 @@ import java.util.concurrent.Executors;
 public class MainActivity extends Activity {
 
     private static final int REQ_PICK_IMAGES = 1001;
+    private static volatile MainActivity sActiveActivity;
+    private static volatile String sPendingAutoReportJson = null;
+
+    public static void deliverAutoCompareReport(final String reportJson) {
+        MainActivity act = sActiveActivity;
+        if (act != null && act.mainWebView != null) {
+            act.evalJs("window.__onAutoCompareFinished && window.__onAutoCompareFinished("
+                    + JSONObject.quote(reportJson) + ")");
+        } else {
+            sPendingAutoReportJson = reportJson;
+        }
+    }
 
     private WebView mainWebView;
     private LinearLayout workbenchLayout;
@@ -132,7 +145,21 @@ public class MainActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
+        sActiveActivity = this;
         mainWebView.loadUrl("file:///android_asset/app.html");
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        sActiveActivity = this;
+        evalJs("window.__refreshAccStatus && window.__refreshAccStatus()");
+        if (sPendingAutoReportJson != null) {
+            final String pending = sPendingAutoReportJson;
+            sPendingAutoReportJson = null;
+            mainHandler.postDelayed(() -> evalJs("window.__onAutoCompareFinished && window.__onAutoCompareFinished("
+                    + JSONObject.quote(pending) + ")"), 400);
+        }
     }
 
     private void configureWebView(WebView wv, boolean isExternalBrowser) {
@@ -657,6 +684,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (sActiveActivity == this) sActiveActivity = null;
         super.onDestroy();
         clearCapturedTabs();
         executor.shutdownNow();
@@ -753,6 +781,71 @@ public class MainActivity extends Activity {
                 } catch (Exception e) {
                     Toast.makeText(MainActivity.this, "打开比价台失败: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean isAccessibilityReady() {
+            return CompareAccessibilityService.sInstance != null;
+        }
+
+        @JavascriptInterface
+        public void openAccessibilitySettings() {
+            mainHandler.post(() -> {
+                try {
+                    Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(i);
+                    Toast.makeText(MainActivity.this,
+                            "请在已下载的应用/服务中找到「智比出行·跨App自动查价助手」并开启（用完可随时关闭）",
+                            Toast.LENGTH_LONG).show();
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this, "无法打开无障碍设置: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String getInstalledAppsJson() {
+            JSONObject obj = new JSONObject();
+            String[][] checks = {
+                    {"amap", "com.autonavi.minimap"},
+                    {"meituan", "com.sankuai.meituan"},
+                    {"ctrip", "ctrip.android.view"},
+                    {"fliggy", "com.taobao.trip|com.taobao.taobao"},
+                    {"tongcheng", "com.tongcheng.android"},
+                    {"zhixing", "com.yipiao"},
+                    {"qunar", "com.Qunar"}
+            };
+            for (String[] pair : checks) {
+                boolean found = false;
+                for (String single : pair[1].split("\\|")) {
+                    try {
+                        if (getPackageManager().getLaunchIntentForPackage(single.trim()) != null) {
+                            found = true;
+                            break;
+                        }
+                    } catch (Exception ignored) {
+                    }
+                }
+                try {
+                    obj.put(pair[0], found);
+                } catch (Exception ignored) {
+                }
+            }
+            return obj.toString();
+        }
+
+        @JavascriptInterface
+        public void startAutoCrossAppCompare(final String taskJson) {
+            mainHandler.post(() -> {
+                CompareAccessibilityService svc = CompareAccessibilityService.sInstance;
+                if (svc == null) {
+                    Toast.makeText(MainActivity.this, "请先开启「智比出行·跨App自动查价助手」无障碍开关", Toast.LENGTH_LONG).show();
+                    openAccessibilitySettings();
+                    return;
+                }
+                svc.startAutoCompare(taskJson);
             });
         }
 

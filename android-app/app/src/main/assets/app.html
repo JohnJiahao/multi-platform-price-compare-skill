@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>智比出行</title>
+  <title>智比出行 v2.0</title>
   <style>
     :root {
       --primary: #1677ff;
@@ -31,11 +31,10 @@
     }
     input, textarea, .selectable { user-select: text; }
 
-    /* Top Header */
     .topbar {
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding: 13px 15px 11px;
       position: sticky;
       top: 0;
       z-index: 50;
@@ -44,10 +43,10 @@
       justify-content: space-between;
       align-items: center;
     }
-    .topbar-title { font-size: 18px; font-weight: 700; letter-spacing: 0.3px; }
+    .topbar-title { font-size: 17px; font-weight: 700; }
     .topbar-badge {
       font-size: 11px;
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.22);
       padding: 3px 8px;
       border-radius: 99px;
     }
@@ -65,22 +64,24 @@
     .card-title {
       font-size: 15px;
       font-weight: 700;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 6px;
     }
-    .hint { font-size: 12px; color: var(--sub); margin-bottom: 10px; }
+    .hint { font-size: 12px; color: var(--sub); margin-bottom: 9px; }
 
-    .row { display: flex; gap: 8px; margin-bottom: 10px; }
+    .row { display: flex; gap: 8px; margin-bottom: 9px; }
     .col-4 { width: 34%; flex-shrink: 0; }
+    .col-6 { width: 50%; flex: 1; }
     .col-8 { flex: 1; }
 
     input, select, textarea {
       width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 9px 11px;
       font-size: 14px;
       color: var(--text);
       background: #fafafa;
@@ -91,7 +92,6 @@
       background: #fff;
     }
 
-    /* Sub-mode Switcher */
     .seg {
       display: flex;
       background: #f0f2f5;
@@ -115,7 +115,6 @@
       box-shadow: 0 1px 3px rgba(0,0,0,0.08);
     }
 
-    /* Feature Chips */
     .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
     .chip {
       border: 1px solid var(--border);
@@ -132,43 +131,86 @@
       color: var(--primary);
       font-weight: 700;
     }
+    .chip.room-chip.selected {
+      background: #e8fff3;
+      border-color: #00b578;
+      color: #007a52;
+      font-weight: 700;
+    }
+    .chip.disabled-chip {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
 
-    /* Buttons */
+    .acc-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+    .acc-banner.off {
+      background: var(--warn-bg);
+      border: 1px solid #ffd591;
+      color: #ad4e00;
+    }
+    .acc-banner.on {
+      background: var(--ok-bg);
+      border: 1px solid #87e8de;
+      color: #006d4c;
+    }
+
     .btn-primary {
       width: 100%;
       background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 11px;
-      padding: 12px 16px;
-      font-size: 15px;
+      padding: 12px 14px;
+      font-size: 14px;
       font-weight: 700;
     }
     .btn-primary:active { background: var(--primary-dark); }
     .btn-primary:disabled { opacity: 0.6; }
+
+    .btn-green {
+      width: 100%;
+      background: linear-gradient(135deg, #00b578 0%, #009a66 100%);
+      color: #fff;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .btn-green:active { opacity: 0.9; }
 
     .btn-outline {
       border: 1px solid var(--primary);
       background: var(--primary-light);
       color: var(--primary);
       border-radius: 9px;
-      padding: 8px 12px;
-      font-size: 13px;
+      padding: 7px 11px;
+      font-size: 12px;
       font-weight: 600;
     }
 
-    /* App Launch Grid */
     .app-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 7px;
       margin-top: 8px;
     }
     .app-btn {
       border: 1px solid var(--border);
       background: #fafbfc;
       border-radius: 10px;
-      padding: 9px 6px;
+      padding: 8px 5px;
       text-align: center;
       font-size: 12px;
       font-weight: 600;
@@ -180,12 +222,11 @@
       background: linear-gradient(135deg, #e6f4ff 0%, #f0f8ff 100%);
       border-color: #69b1ff;
       color: #0050b3;
-      padding: 11px 10px;
-      font-size: 14px;
+      padding: 10px;
+      font-size: 13px;
       font-weight: 700;
     }
 
-    /* Hotel & Route Result Cards */
     .result-hotel {
       border: 1px solid #dbeafe;
       background: #fff;
@@ -198,11 +239,11 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
-    .hotel-name { font-size: 16px; font-weight: 700; color: var(--text); }
+    .hotel-name { font-size: 15px; font-weight: 700; color: var(--text); }
     .hotel-price {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #d4380d;
       background: #fff2e8;
@@ -210,7 +251,7 @@
       border-radius: 6px;
       white-space: nowrap;
     }
-    .hotel-addr { font-size: 12px; color: var(--sub); margin-bottom: 8px; }
+    .hotel-addr { font-size: 12px; color: var(--sub); margin-bottom: 7px; }
     .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .ftag {
       font-size: 12px;
@@ -230,13 +271,12 @@
       padding: 12px;
       margin-bottom: 12px;
     }
-    .winner-title { font-size: 16px; font-weight: 700; color: #006d4c; margin-bottom: 4px; }
+    .winner-title { font-size: 15px; font-weight: 700; color: #006d4c; margin-bottom: 4px; }
 
-    /* Table */
     .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 8px; }
     .cmp-table th, .cmp-table td {
       border: 1px solid var(--border);
-      padding: 7px 6px;
+      padding: 7px 5px;
       text-align: left;
       vertical-align: top;
     }
@@ -244,7 +284,7 @@
 
     .preview-img {
       width: 100%;
-      max-height: 220px;
+      max-height: 260px;
       object-fit: contain;
       border-radius: 10px;
       border: 1px solid var(--border);
@@ -262,7 +302,6 @@
     .stop-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
     .stop-title { font-size: 14px; font-weight: 700; }
 
-    /* Bottom Navigation */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -289,7 +328,6 @@
     .nav-item .icon { font-size: 19px; line-height: 1.1; }
     .nav-item.active { color: var(--primary); font-weight: 700; }
 
-    /* Lock Screen Overlay */
     .lock-overlay {
       position: fixed;
       inset: 0;
@@ -315,11 +353,17 @@
       line-height: 1.6;
       color: var(--text);
     }
+    .field-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
   </style>
 </head>
 <body>
 
-  <!-- Optional Private PIN Lock Screen -->
+  <!-- Private PIN Lock Screen -->
   <div id="lockScreen" class="lock-overlay hidden">
     <div class="card" style="width:100%;max-width:340px;text-align:center;">
       <div style="font-size:36px;margin-bottom:8px;">🔒</div>
@@ -332,42 +376,90 @@
 
   <!-- Top Header -->
   <div class="topbar">
-    <div class="topbar-title">智比出行 v1.2 · 同屏真搜版</div>
+    <div class="topbar-title">智比出行 v2.0 · 跨App自动比价版</div>
     <div class="topbar-badge" id="apiStatusBadge">检查配置中</div>
   </div>
 
   <!-- ==================== TAB 1: HOTEL / FLIGHT / TRAIN ==================== -->
   <div id="page-hotel" class="page active">
     <div class="seg">
-      <button class="seg-btn active" data-sub="hotel">🏨 酒店筛查&比价</button>
+      <button class="seg-btn active" data-sub="hotel">🏨 酒店房型&跨App比价</button>
       <button class="seg-btn" data-sub="trip">✈️ 机票 / 🚆 火车票</button>
     </div>
 
-    <!-- Sub-view: Hotel -->
     <div id="sub-hotel">
+      <!-- Auto Cross-App Results Banner (shown when automation finishes and jumps back!) -->
+      <div id="autoCompareResultArea"></div>
+
       <div class="card">
-        <div class="card-title">1. 输入目的地与硬性条件（没有绝不编造）</div>
+        <div class="card-title">1. 设置酒店、房型（单/双/家庭房）与设施</div>
+
         <div class="row">
           <input id="hCity" class="col-4" type="text" placeholder="城市(如上海)" />
-          <input id="hKeyword" class="col-8" type="text" placeholder="商圈/品牌(如静安寺 亚朵)" />
+          <input id="hKeyword" class="col-8" type="text" placeholder="具体酒店名 或 商圈+品牌(如静安寺亚朵)" />
         </div>
-        <div class="hint" style="margin-bottom:6px;">点选必须满足的硬性设施 / 房型：</div>
+
+        <div class="row">
+          <div class="col-6">
+            <div class="field-label">入住日期</div>
+            <input id="hCheckIn" type="date" />
+          </div>
+          <div class="col-6">
+            <div class="field-label">离店日期</div>
+            <input id="hCheckOut" type="date" />
+          </div>
+        </div>
+
+        <div class="field-label">选择目标房型（自动去各 App 找对应房型比价）：</div>
+        <div class="chips" id="roomTypeChips">
+          <span class="chip room-chip" data-room="单人间/大床房(1~2人)">🛏️ 单人间 / 大床房</span>
+          <span class="chip room-chip selected" data-room="双人间/双床标间">🛏️🛏️ 双人间 / 双床房</span>
+          <span class="chip room-chip" data-room="家庭房/亲子房(3~4人)">👨‍👩‍👧 家庭房 / 亲子房</span>
+          <span class="chip room-chip" data-room="套房/多卧房">🛋️ 套房</span>
+          <span class="chip room-chip" data-room="不限房型(看全店最低价)">📋 不限房型</span>
+        </div>
+
+        <div class="field-label">必须满足的硬性设施（没有就是没有，绝不编造）：</div>
         <div class="chips" id="featureChips">
           <span class="chip" data-feat="带洗衣机">🧺 带洗衣机</span>
           <span class="chip" data-feat="带棋牌室/麻将房">🀄 带棋牌室</span>
           <span class="chip" data-feat="海景房">🌊 海景房</span>
           <span class="chip" data-feat="免费停车场">🅿️ 免费停车</span>
           <span class="chip" data-feat="充电桩">⚡ 充电桩</span>
-          <span class="chip" data-feat="江景房">🌉 江景房</span>
+          <span class="chip" data-feat="含早餐">🍳 含早餐</span>
         </div>
-        <input id="hExtraFeat" type="text" placeholder="其他硬条件（可选，如：亲子房、浴缸、宠物友好）" style="margin-bottom:10px;" />
-        <button class="btn-primary" id="btnAiHotel">🔍 AI 核实设施 & 找真店跨平台比价</button>
+        <input id="hExtraFeat" type="text" placeholder="其他硬条件（可选，如：江景房、浴缸、宠物友好）" style="margin-bottom:10px;" />
+
+        <button class="btn-primary" id="btnAiHotel">🔍 第一步(可选)：还不知道住哪家？让 AI 按条件筛出真店</button>
       </div>
 
+      <!-- Card 2: Real Cross-App Automation Engine -->
       <div class="card">
-        <div class="card-title">⚡ 已知店名？App 内直接多平台自动搜价对比</div>
-        <div class="hint">无需一个个跳软件粘贴！点绿色主按钮直接在 App 内同时带词搜高德/携程/同程/聚合价并一键抓屏让 AI 算谁最便宜：</div>
-        <div id="directHotelApps"></div>
+        <div class="card-title">2. 🤖 全自动跳进各 App 搜房型真价并汇总</div>
+
+        <div id="accStatusBanner" class="acc-banner off">
+          <span id="accStatusText">⚪ 自动跨App查价开关未开启</span>
+          <button class="btn-outline" id="btnOpenAcc" style="white-space:nowrap;">去开启</button>
+        </div>
+
+        <div class="field-label">勾选要自动进去查价的手机已装 App：</div>
+        <div class="chips" id="targetAppChips">
+          <span class="chip selected" data-app="amap">🗺️ 高德(5台聚合)</span>
+          <span class="chip selected" data-app="meituan">🦘 美团</span>
+          <span class="chip selected" data-app="ctrip">🐬 携程</span>
+          <span class="chip selected" data-app="fliggy">🐷 飞猪/淘宝</span>
+          <span class="chip" data-app="tongcheng">🐟 同程旅行</span>
+          <span class="chip" data-app="zhixing">🚄 智行出行</span>
+          <span class="chip" data-app="qunar">🐪 去哪儿</span>
+        </div>
+
+        <button class="btn-green" id="btnStartAutoCompare">🚀 自动跳进勾选的 App 找「所选房型」价格并回来对比</button>
+        <div class="hint" style="margin-bottom:6px;">💡 点击后手机会自己依次打开上述 App 搜索上方酒店与单/双/家庭房价格（屏幕顶部有悬浮暂停/结束按钮；遇到登录或验证码会自动停下等你点，查完自动跳回本页出总表）。</div>
+
+        <details style="font-size:12px;color:var(--sub);margin-top:6px;">
+          <summary style="font-weight:600;color:var(--primary);padding:4px 0;">备选：不开无障碍？点此用内置同屏搜价或单点直达</summary>
+          <div id="directHotelApps" style="margin-top:6px;"></div>
+        </details>
       </div>
 
       <div id="hotelResultsArea"></div>
@@ -382,7 +474,7 @@
           <input id="tDest" type="text" placeholder="目的地(如深圳)" />
         </div>
         <input id="tDate" type="text" placeholder="出发日期/偏好（如：12月25日 下午直飞含行李）" style="margin-bottom:10px;" />
-        <div class="hint">💡 火车票全网票面价统一以 <b>12306 官方</b> 为准，切勿购买第三方付费抢票加速包；机票请比「裸价+机建燃油+托运行李」总价。</div>
+        <div class="hint">💡 火车票全网票面价统一以 <b>12306 官方</b> 为准，切勿购买付费抢票加速包；机票请比「裸价+机建燃油+托运行李」总价。</div>
         <div id="directTripApps"></div>
       </div>
     </div>
@@ -392,14 +484,14 @@
   <div id="page-shot" class="page">
     <div class="card">
       <div class="card-title">🍔 外卖 / 酒店 / 机票结算页 3 秒核价</div>
-      <div class="hint">先点下方按钮打开外卖 App 选好同款餐品到「提交订单/结算页」各截 1 张图，再点选图秒算真实最低价（0 封号风险）：</div>
+      <div class="hint">点下方按钮直搜外卖餐品到「提交订单/结算页」各截 1 张图，再选图秒算真实最低到手价：</div>
       <div class="row">
-        <input id="foodKw" type="text" placeholder="可选：输入想吃的外卖店名/餐品一键拉起" />
+        <input id="foodKw" type="text" placeholder="输入想吃的外卖店名/餐品一键直搜" />
       </div>
       <div class="app-grid" style="margin-bottom:12px;">
         <button class="app-btn" onclick="openFoodApp('meituan')">🦘 美团外卖直搜</button>
         <button class="app-btn" onclick="openFoodApp('eleme')">💙 饿了么</button>
-        <button class="app-btn" onclick="openFoodApp('jd')">🐶 京东外卖</button>
+        <button class="app-btn" onclick="openFoodApp('jd')">🐶 京东外卖直搜</button>
       </div>
 
       <button class="btn-primary" id="btnPickShots">📷 从相册选 2~4 张结算页截图 → 秒算谁最便宜</button>
@@ -439,11 +531,11 @@
   <div id="page-settings" class="page">
     <div class="card">
       <div class="card-title">🔑 AI 接口配置（仅保存在你手机本地）</div>
-      <div class="hint">已全面支持 <b>DeepSeek 官方原生识图（<code>deepseek-flash</code>）</b>！同时也支持完全免费的 <b>智谱 AI</b>（自带联网搜索 + 免费识图）与阿里云百炼。</div>
+      <div class="hint">已全面支持 <b>DeepSeek 官方原生识图（<code>deepseek-flash</code>）</b>，自动跨 App 看屏找房型价格和截图比价都能直接用 DeepSeek！同时也支持免费的智谱 AI 与阿里云百炼。</div>
 
       <label style="font-size:13px;font-weight:600;display:block;margin-bottom:4px;">选择 AI 服务商</label>
       <select id="cfgProvider" style="margin-bottom:10px;">
-        <option value="deepseek">DeepSeek 官方（deepseek-flash 原生识图 + 文本分析）</option>
+        <option value="deepseek">DeepSeek 官方（deepseek-flash 原生识图 + 跨App看屏导航）</option>
         <option value="zhipu">智谱 AI（免费 glm-4-flash 联网 + glm-4v-flash 识图）</option>
         <option value="qwen">阿里云百炼（通义千问 qwen-plus + qwen-vl-max）</option>
       </select>
@@ -459,7 +551,7 @@
 
     <div class="card">
       <div class="card-title">🗺️ 高德开放平台免费 Key（可选，强烈推荐）</div>
-      <div class="hint">填入高德「Web服务」Key 后，查酒店和旅游路线会自动获取高德官方真实店名、评分、参考均价与精准经纬度，实现一键分段步行/骑车/开车导航！</div>
+      <div class="hint">填入高德「Web服务」Key 后，查酒店和旅游路线会自动拉取高德官方真实在营酒店名、评分、参考均价与精准经纬度，再自动跳进各 App 查房型实价！</div>
       <input id="cfgAmapKey" type="password" placeholder="可选：粘贴高德 Web服务 API Key" style="margin-bottom:8px;" />
       <button class="btn-outline" style="width:100%;" onclick="openUrl('https://console.amap.com/dev/key/app')">去高德开放平台免费创建「Web服务」Key</button>
     </div>
@@ -472,11 +564,11 @@
     </div>
 
     <div class="card">
-      <div class="card-title">🛡️ 零风险纯净架构说明</div>
+      <div class="card-title">🛡️ 跨App按需自动查价安全机制</div>
       <div class="hint" style="margin-bottom:0;">
-        1. 本软件仅申请最基础的 <code>INTERNET</code> 联网权限，<b>绝不申请无障碍自动点击、绝不后台读屏、绝不申请相册常驻权限</b>，手机银行 0 警告。<br/>
-        2. 绝不爬大厂私有接口，主力美团 / 淘宝 88VIP / 携程账号 <b>0 封号黑号风险</b>。<br/>
-        3. 你的 Key 100% 保存在本机系统私有沙盒，不经过任何第三方中转服务器。
+        1. <b>平时 0 后台监听</b>：无障碍服务仅在你手动点击「自动跳进各App查价」那几十秒内工作，只看价不下单。<br/>
+        2. <b>真人节奏 & 验证自动停</b>：每步间隔 2~3 秒模拟真人浏览，一旦检测到任何登录或滑块验证立即暂停等你手动操作，绝不硬闯风控。<br/>
+        3. <b>随开随关</b>：查完价格后，你随时可以在系统无障碍设置里关掉开关，手机银行 0 干扰。
       </div>
     </div>
   </div>
@@ -490,10 +582,10 @@
   </div>
 
   <script>
-    // ==================== Native Bridge Wrapper ====================
     const hasNative = typeof window.AndroidBridge !== "undefined";
     const pendingHttp = {};
     let reqSeq = 1;
+    let installedAppsMap = { amap: true, meituan: true, ctrip: true, fliggy: true, tongcheng: true, zhixing: true, qunar: true };
 
     window.__onNativeHttpResult = function (reqId, status, body) {
       const cb = pendingHttp[reqId];
@@ -554,6 +646,230 @@
       return d.innerHTML;
     }
 
+    // ==================== Init Dates & Chips ====================
+    function initDates() {
+      const now = new Date();
+      const tmr = new Date(now.getTime() + 86400000);
+      const fmt = (d) => d.toISOString().slice(0, 10);
+      document.getElementById("hCheckIn").value = fmt(now);
+      document.getElementById("hCheckOut").value = fmt(tmr);
+    }
+
+    function getSelectedRoomType() {
+      const sel = document.querySelector("#roomTypeChips .room-chip.selected");
+      return sel ? sel.dataset.room : "双人间/双床标间";
+    }
+
+    function getSelectedFeatures() {
+      const list = Array.from(document.querySelectorAll("#featureChips .chip.selected")).map((c) => c.dataset.feat);
+      const extra = document.getElementById("hExtraFeat").value.trim();
+      if (extra) list.push(extra);
+      return list;
+    }
+
+    document.querySelectorAll("#roomTypeChips .room-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        document.querySelectorAll("#roomTypeChips .room-chip").forEach((x) => x.classList.remove("selected"));
+        chip.classList.add("selected");
+      });
+    });
+
+    document.querySelectorAll("#featureChips .chip").forEach((c) => {
+      c.addEventListener("click", () => c.classList.toggle("selected"));
+    });
+
+    document.querySelectorAll("#targetAppChips .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        if (c.classList.contains("disabled-chip")) {
+          toast("你的手机尚未安装该 App");
+          return;
+        }
+        c.classList.toggle("selected");
+      });
+    });
+
+    // ==================== Accessibility Status & Installed Apps ====================
+    window.__refreshAccStatus = function () {
+      const banner = document.getElementById("accStatusBanner");
+      const txt = document.getElementById("accStatusText");
+      const btn = document.getElementById("btnOpenAcc");
+      const ready = hasNative && window.AndroidBridge.isAccessibilityReady && window.AndroidBridge.isAccessibilityReady();
+
+      if (ready) {
+        banner.className = "acc-banner on";
+        txt.textContent = "🟢 跨App自动查价已开启（用完可点右侧关闭）";
+        btn.textContent = "系统设置";
+      } else {
+        banner.className = "acc-banner off";
+        txt.textContent = "⚪ 首次自动跳进各App查价需开启无障碍开关";
+        btn.textContent = "去开启";
+      }
+
+      if (hasNative && window.AndroidBridge.getInstalledAppsJson) {
+        try {
+          installedAppsMap = JSON.parse(window.AndroidBridge.getInstalledAppsJson());
+          document.querySelectorAll("#targetAppChips .chip").forEach((c) => {
+            const key = c.dataset.app;
+            if (installedAppsMap[key] === false) {
+              c.classList.remove("selected");
+              c.classList.add("disabled-chip");
+            } else {
+              c.classList.remove("disabled-chip");
+            }
+          });
+        } catch (_) {}
+      }
+    };
+
+    document.getElementById("btnOpenAcc").addEventListener("click", () => {
+      if (hasNative && window.AndroidBridge.openAccessibilitySettings) {
+        window.AndroidBridge.openAccessibilitySettings();
+      } else {
+        toast("请在安卓手机 App 内开启");
+      }
+    });
+
+    // ==================== Start Automated Cross-App Room Price Finder ====================
+    function triggerAutoCompareForHotel(city, hotelName) {
+      if (!city && !hotelName) {
+        toast("请先输入城市和要查价的酒店名称（如：上海 + 静安寺亚朵）");
+        return;
+      }
+      if (!getPref("ai_key", "").trim()) {
+        switchTab("settings");
+        toast("请先填入你的 DeepSeek / 智谱 API Key，自动看屏找房型需要 AI 视觉识别");
+        return;
+      }
+      if (hasNative && window.AndroidBridge.isAccessibilityReady && !window.AndroidBridge.isAccessibilityReady()) {
+        window.AndroidBridge.openAccessibilitySettings();
+        return;
+      }
+
+      const full = [city, hotelName].filter(Boolean).join(" ").trim();
+      const encFull = encodeURIComponent(full);
+      const encHotel = encodeURIComponent(hotelName || full);
+
+      const catalog = {
+        amap: {
+          name: "高德地图",
+          pkg: "com.autonavi.minimap",
+          scheme: "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encFull + "&dev=0"
+        },
+        meituan: {
+          name: "美团",
+          pkg: "com.sankuai.meituan",
+          scheme: "imeituan://www.meituan.com/hotel/search?q=" + encHotel + "||imeituan://www.meituan.com/search?q=" + encFull
+        },
+        ctrip: {
+          name: "携程旅行",
+          pkg: "ctrip.android.view",
+          scheme: "ctrip://wireless?page=hotelList&keyword=" + encHotel
+        },
+        fliggy: {
+          name: "飞猪/淘宝",
+          pkg: "com.taobao.trip|com.taobao.taobao",
+          scheme: "fliggy://market.m.taobao.com/app/fle/hotel-list/home/index.html?keyword=" + encFull + "||taobao://s.taobao.com?q=" + encodeURIComponent(full + " 飞猪酒店")
+        },
+        tongcheng: {
+          name: "同程旅行",
+          pkg: "com.tongcheng.android",
+          scheme: "tly://hotel/list?keyword=" + encHotel
+        },
+        zhixing: {
+          name: "智行出行",
+          pkg: "com.yipiao",
+          scheme: ""
+        },
+        qunar: {
+          name: "去哪儿",
+          pkg: "com.Qunar",
+          scheme: "qunarays://hotel/search?keyword=" + encHotel
+        }
+      };
+
+      const selectedKeys = Array.from(document.querySelectorAll("#targetAppChips .chip.selected")).map((c) => c.dataset.app);
+      const apps = selectedKeys.map((k) => catalog[k]).filter(Boolean);
+      if (!apps.length) {
+        toast("请至少勾选 1 个手机上已安装的平台 App");
+        return;
+      }
+
+      const task = {
+        city: city,
+        hotel: hotelName || city,
+        roomType: getSelectedRoomType(),
+        checkIn: document.getElementById("hCheckIn").value,
+        checkOut: document.getElementById("hCheckOut").value,
+        features: getSelectedFeatures().join("、"),
+        apps: apps
+      };
+
+      if (hasNative && window.AndroidBridge.startAutoCrossAppCompare) {
+        window.AndroidBridge.startAutoCrossAppCompare(JSON.stringify(task));
+      }
+    }
+
+    document.getElementById("btnStartAutoCompare").addEventListener("click", () => {
+      const city = document.getElementById("hCity").value.trim();
+      const kw = document.getElementById("hKeyword").value.trim();
+      if (!kw) {
+        toast("请输入要查价的酒店名（如：静安寺亚朵）；若还没选定哪家店，可先点上方蓝色按钮让 AI 按条件筛出候选店");
+        return;
+      }
+      triggerAutoCompareForHotel(city, kw);
+    });
+
+    // Callback when CompareAccessibilityService returns home with all real App prices!
+    window.__onAutoCompareFinished = function (reportJsonStr) {
+      switchTab("hotel");
+      const box = document.getElementById("autoCompareResultArea");
+      let rep;
+      try { rep = JSON.parse(reportJsonStr); } catch (_) {
+        box.innerHTML = `<div class="card" style="color:var(--danger);">解析比价报告失败</div>`;
+        return;
+      }
+      if (rep.error) {
+        box.innerHTML = `<div class="card" style="color:var(--danger);font-size:13px;">❌ 自动查价中止：${esc(rep.error)}</div>`;
+        return;
+      }
+
+      const rows = Array.isArray(rep.rows) ? rep.rows : [];
+      const trs = rows.map((r, idx) => `
+        <tr>
+          <td><b>${esc(r.platform)}</b></td>
+          <td>${esc(r.roomMatched || "-")}</td>
+          <td style="color:#d4380d;font-weight:700;">${esc(r.price || "-")}</td>
+          <td>
+            <div>${esc(r.notes || "")}</div>
+            ${r.pkg && r.status !== "skipped" ? `<button class="btn-outline auto-order-btn" data-idx="${idx}" style="margin-top:4px;padding:3px 7px;font-size:11px;">去下单</button>` : ""}
+          </td>
+        </tr>
+      `).join("");
+
+      box.innerHTML = `
+        <div class="winner-box">
+          <div class="winner-title">🏆 跨 App 实测「${esc(rep.roomType)}」比价报告</div>
+          <div style="font-size:12px;color:#006d4c;margin-bottom:4px;">目标：${esc(rep.city)} · ${esc(rep.hotel)}（${esc(rep.checkIn)} ~ ${esc(rep.checkOut)}）</div>
+          <div style="font-size:13px;font-weight:600;">${esc(rep.summary || "已完成勾选 App 的自动查价，详见下方实测表与各 App 现场截图：")}</div>
+        </div>
+        <div class="card">
+          <div class="card-title">📊 各 App 房型实测对比表</div>
+          <table class="cmp-table">
+            <thead><tr><th>App</th><th>匹配房型/权益</th><th>实测价</th><th>备注/直达</th></tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+          ${rep.stitchedImage ? `<div class="field-label" style="margin-top:10px;">📸 各 App 房型价格页现场实拍凭证：</div><img src="${esc(rep.stitchedImage)}" class="preview-img" />` : ""}
+        </div>
+      `;
+      box.querySelectorAll(".auto-order-btn").forEach((b) => {
+        const item = rows[Number(b.dataset.idx)];
+        if (item) {
+          b.addEventListener("click", () => openNativeApp("", item.pkg, "", rep.hotel || "", item.platform || "应用"));
+        }
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     // ==================== Settings & PIN Lock ====================
     function refreshBadge() {
       const key = getPref("ai_key", "").trim();
@@ -580,6 +896,7 @@
         document.getElementById("lockScreen").classList.remove("hidden");
       }
       refreshBadge();
+      window.__refreshAccStatus();
     }
 
     document.getElementById("pinUnlockBtn").addEventListener("click", () => {
@@ -621,15 +938,11 @@
       });
     });
 
-    document.querySelectorAll("#featureChips .chip").forEach((c) => {
-      c.addEventListener("click", () => c.classList.toggle("selected"));
-    });
-
-    // ==================== In-App Workbench & Platform Native Launchers ====================
+    // ==================== In-App Workbench & Direct Launchers ====================
     function openHotelWorkbench(city, name) {
       const full = [city, name].filter(Boolean).join(" ").trim();
       if (!full) {
-        toast("请先在上方输入城市或酒店名称");
+        toast("请先输入城市或酒店名称");
         return;
       }
       const encFull = encodeURIComponent(full);
@@ -681,97 +994,66 @@
         toast("请先输入出发地与目的地");
         return;
       }
-      const enc = encodeURIComponent(tripStr);
       const tabs = [
-        {
-          name: "🔎 机票/高铁比价卡",
-          url: "https://m.baidu.com/s?word=" + encodeURIComponent(tripStr + " 机票 高铁 价格查询"),
-          scheme: "",
-          pkg: ""
-        },
-        {
-          name: "🚆 12306官方",
-          url: "https://kyfw.12306.cn/otn/leftTicket/init",
-          scheme: "cn.12306://",
-          pkg: "com.MobileTicket"
-        },
-        {
-          name: "🌐 必应航班比价",
-          url: "https://cn.bing.com/search?q=" + encodeURIComponent(tripStr + " 机票价格 携程 飞猪 同程"),
-          scheme: "",
-          pkg: ""
-        },
-        {
-          name: "🐬 携程机火H5",
-          url: "https://m.ctrip.com/html5/flight/",
-          scheme: "",
-          pkg: "ctrip.android.view"
-        },
-        {
-          name: "🐟 同程机火H5",
-          url: "https://m.ly.com/flight/",
-          scheme: "",
-          pkg: "com.tongcheng.android"
-        }
+        { name: "🔎 机票/高铁比价卡", url: "https://m.baidu.com/s?word=" + encodeURIComponent(tripStr + " 机票 高铁 价格查询"), scheme: "", pkg: "" },
+        { name: "🚆 12306官方", url: "https://kyfw.12306.cn/otn/leftTicket/init", scheme: "cn.12306://", pkg: "com.MobileTicket" },
+        { name: "🌐 必应航班比价", url: "https://cn.bing.com/search?q=" + encodeURIComponent(tripStr + " 机票价格 携程 飞猪 同程"), scheme: "", pkg: "" },
+        { name: "🐬 携程机火H5", url: "https://m.ctrip.com/html5/flight/", scheme: "", pkg: "ctrip.android.view" },
+        { name: "🐟 同程机火H5", url: "https://m.ly.com/flight/", scheme: "", pkg: "com.tongcheng.android" }
       ];
       if (hasNative && window.AndroidBridge.openCompareWorkbench) {
         window.AndroidBridge.openCompareWorkbench(tripStr, JSON.stringify(tabs));
-      } else {
-        window.open(tabs[0].url, "_blank");
       }
     }
 
-    function renderHotelLaunchGrid(container, getCityFn, getNameFn, lon, lat) {
+    function renderHotelLaunchGrid(container, getCityFn, getNameFn, includeAutoBtn) {
       const wrap = document.createElement("div");
-      wrap.className = "app-grid";
+
+      if (includeAutoBtn) {
+        const autoBtn = document.createElement("button");
+        autoBtn.className = "btn-green";
+        autoBtn.textContent = "🚀 自动跳进勾选的各 App 搜这家店的「" + getSelectedRoomType().split("(")[0] + "」价格";
+        autoBtn.addEventListener("click", () => triggerAutoCompareForHotel(getCityFn(), getNameFn()));
+        wrap.appendChild(autoBtn);
+      }
+
+      const grid = document.createElement("div");
+      grid.className = "app-grid";
 
       const buttons = [
         {
-          label: "⚡ App 内同屏自动搜 5 台价格 & 一键 AI 比价",
-          workbench: true,
+          label: "⚡ App 内内置网页同屏搜价",
+          wide: true,
           onClick: () => openHotelWorkbench(getCityFn(), getNameFn())
         },
         {
-          label: "🗺️ 直开高德 App 看 5 台实时聚合价（直搜店名）",
-          wide: true,
+          label: "🗺️ 高德5台聚合",
           onClick: () => {
-            const city = getCityFn();
-            const name = getNameFn() || city || "酒店";
-            const full = [city, getNameFn()].filter(Boolean).join(" ") || "酒店";
-            const encFull = encodeURIComponent(full);
-            const encName = encodeURIComponent(name);
-            const encCity = encodeURIComponent(city);
-            // 使用高德官方 POI 搜索协议直接定位酒店比价卡片（不再误进导航模式）
-            const scheme = "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encFull + "&dev=0";
-            const fallback = "https://uri.amap.com/search?keyword=" + encName + "&city=" + encCity + "&callnative=1&src=TravelCompare";
+            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ") || "酒店";
+            const scheme = "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encodeURIComponent(full) + "&dev=0";
+            const fallback = "https://uri.amap.com/search?keyword=" + encodeURIComponent(getNameFn() || full) + "&city=" + encodeURIComponent(getCityFn()) + "&callnative=1&src=TravelCompare";
             openNativeApp(scheme, "com.autonavi.minimap", fallback, full, "高德地图");
           }
         },
         {
           label: "🦘 美团直搜",
           onClick: () => {
-            const city = getCityFn();
-            const name = getNameFn() || city;
-            const full = [city, getNameFn()].filter(Boolean).join(" ");
-            const scheme = full
-              ? ("imeituan://www.meituan.com/hotel/search?q=" + encodeURIComponent(name) + "||imeituan://www.meituan.com/search?q=" + encodeURIComponent(full))
-              : "";
+            const name = getNameFn() || getCityFn();
+            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
+            const scheme = full ? ("imeituan://www.meituan.com/hotel/search?q=" + encodeURIComponent(name) + "||imeituan://www.meituan.com/search?q=" + encodeURIComponent(full)) : "";
             openNativeApp(scheme, "com.sankuai.meituan", "https://i.meituan.com/", full, "美团");
           }
         },
         {
-          label: "🐷 飞猪/淘宝直搜",
+          label: "🐷 飞猪/淘宝",
           onClick: () => {
             const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
-            const scheme = full
-              ? ("fliggy://market.m.taobao.com/app/fle/hotel-list/home/index.html?keyword=" + encodeURIComponent(full)
-                + "||taobao://s.taobao.com?q=" + encodeURIComponent(full + " 飞猪酒店"))
-              : "";
+            const scheme = full ? ("fliggy://market.m.taobao.com/app/fle/hotel-list/home/index.html?keyword=" + encodeURIComponent(full) + "||taobao://s.taobao.com?q=" + encodeURIComponent(full + " 飞猪酒店")) : "";
             openNativeApp(scheme, "com.taobao.trip|com.taobao.taobao", "https://www.fliggy.com/", full, "飞猪/淘宝");
           }
         },
         {
-          label: "🐬 携程直搜/复制",
+          label: "🐬 携程",
           onClick: () => {
             const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
             const scheme = full ? ("ctrip://wireless?page=hotelList&keyword=" + encodeURIComponent(full)) : "";
@@ -779,46 +1061,27 @@
           }
         },
         {
-          label: "🚄 智行(复制+打开)",
-          onClick: () => {
-            const name = getNameFn() || getCityFn();
-            openNativeApp("", "com.yipiao", "https://www.suanya.com/", name, "智行出行");
-          }
+          label: "🚄 智行出行",
+          onClick: () => openNativeApp("", "com.yipiao", "https://www.suanya.com/", getNameFn() || getCityFn(), "智行出行")
         },
         {
-          label: "🐟 同程直搜/复制",
+          label: "🐟 同程旅行",
           onClick: () => {
             const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
             const scheme = full ? ("tly://hotel/list?keyword=" + encodeURIComponent(full)) : "";
             openNativeApp(scheme, "com.tongcheng.android", "https://m.ly.com/hotel/list?keyword=" + encodeURIComponent(full), full, "同程旅行");
-          }
-        },
-        {
-          label: "🐪 去哪儿直搜/复制",
-          onClick: () => {
-            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
-            const scheme = full ? ("qunarays://hotel/search?keyword=" + encodeURIComponent(full)) : "";
-            openNativeApp(scheme, "com.Qunar", "https://m.qunar.com/", full, "去哪儿旅行");
           }
         }
       ];
 
       buttons.forEach((b) => {
         const btn = document.createElement("button");
-        if (b.workbench) {
-          btn.className = "app-btn amap-wide";
-          btn.style.background = "linear-gradient(135deg, #00b578 0%, #009a66 100%)";
-          btn.style.borderColor = "#009a66";
-          btn.style.color = "#ffffff";
-          btn.style.fontSize = "14px";
-          btn.style.padding = "12px 10px";
-        } else {
-          btn.className = "app-btn" + (b.wide ? " amap-wide" : "");
-        }
+        btn.className = "app-btn" + (b.wide ? " amap-wide" : "");
         btn.textContent = b.label;
         btn.addEventListener("click", b.onClick);
-        wrap.appendChild(btn);
+        grid.appendChild(btn);
       });
+      wrap.appendChild(grid);
       container.innerHTML = "";
       container.appendChild(wrap);
     }
@@ -828,7 +1091,7 @@
         document.getElementById("directHotelApps"),
         () => document.getElementById("hCity").value.trim(),
         () => document.getElementById("hKeyword").value.trim(),
-        "", ""
+        false
       );
 
       const tripWrap = document.createElement("div");
@@ -845,8 +1108,6 @@
       wbBtn.style.background = "linear-gradient(135deg, #00b578 0%, #009a66 100%)";
       wbBtn.style.borderColor = "#009a66";
       wbBtn.style.color = "#ffffff";
-      wbBtn.style.fontSize = "14px";
-      wbBtn.style.padding = "12px 10px";
       wbBtn.textContent = "⚡ App 内同屏自动搜机票/高铁 & 一键 AI 比价";
       wbBtn.addEventListener("click", () => openTripWorkbench(getTripStr()));
       tripWrap.appendChild(wbBtn);
@@ -938,52 +1199,28 @@
         if (imageDataUrl) {
           payload = {
             model: "glm-4v-flash",
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "image_url", image_url: { url: imageDataUrl } },
-                  { type: "text", text: systemPrompt + "\n\n" + userPrompt }
-                ]
-              }
-            ],
+            messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: imageDataUrl } }, { type: "text", text: systemPrompt + "\n\n" + userPrompt }] }],
             temperature: 0.2
           };
         } else {
           payload = {
             model: "glm-4-flash",
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt }
-            ],
+            messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
             temperature: 0.3
           };
-          if (enableSearch) {
-            payload.tools = [{ type: "web_search", web_search: { enable: true } }];
-          }
+          if (enableSearch) payload.tools = [{ type: "web_search", web_search: { enable: true } }];
         }
       } else if (provider === "qwen") {
         url = "https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions";
         if (imageDataUrl) {
           payload = {
             model: "qwen-vl-max",
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "image_url", image_url: { url: imageDataUrl } },
-                  { type: "text", text: systemPrompt + "\n\n" + userPrompt }
-                ]
-              }
-            ]
+            messages: [{ role: "user", content: [{ type: "image_url", image_url: { url: imageDataUrl } }, { type: "text", text: systemPrompt + "\n\n" + userPrompt }] }]
           };
         } else {
           payload = {
             model: "qwen-plus",
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt }
-            ],
+            messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
             enable_search: !!enableSearch
           };
         }
@@ -992,24 +1229,13 @@
         if (imageDataUrl) {
           payload = {
             model: "deepseek-flash",
-            messages: [
-              {
-                role: "user",
-                content: [
-                  { type: "text", text: systemPrompt + "\n\n" + userPrompt },
-                  { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }
-                ]
-              }
-            ],
+            messages: [{ role: "user", content: [{ type: "text", text: systemPrompt + "\n\n" + userPrompt }, { type: "image_url", image_url: { url: imageDataUrl, detail: "high" } }] }],
             temperature: 0.2
           };
         } else {
           payload = {
             model: "deepseek-chat",
-            messages: [
-              { role: "system", content: systemPrompt },
-              { role: "user", content: userPrompt }
-            ],
+            messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }],
             temperature: 0.3
           };
         }
@@ -1044,7 +1270,6 @@
       return null;
     }
 
-    // Test AI button
     document.getElementById("btnTestAi").addEventListener("click", async () => {
       savePref("ai_provider", document.getElementById("cfgProvider").value);
       savePref("ai_key", document.getElementById("cfgAiKey").value.trim());
@@ -1053,11 +1278,7 @@
       btn.disabled = true;
       btn.textContent = "连接中…";
       try {
-        const reply = await callAiModel({
-          systemPrompt: "只回复OK两个字母",
-          userPrompt: "测试连接",
-          enableSearch: false
-        });
+        const reply = await callAiModel({ systemPrompt: "只回复OK两个字母", userPrompt: "测试连接", enableSearch: false });
         toast("✅ AI 连接成功！返回：" + reply.slice(0, 20));
       } catch (e) {
         toast("❌ " + e.message);
@@ -1067,13 +1288,12 @@
       }
     });
 
-    // ==================== Feature 1: AI Hotel Filter & Compare ====================
+    // ==================== Feature 1: AI Hotel Filter (with Room Type!) ====================
     document.getElementById("btnAiHotel").addEventListener("click", async () => {
       const city = document.getElementById("hCity").value.trim();
       const kw = document.getElementById("hKeyword").value.trim();
-      const selectedChips = Array.from(document.querySelectorAll("#featureChips .chip.selected")).map((c) => c.dataset.feat);
-      const extra = document.getElementById("hExtraFeat").value.trim();
-      if (extra) selectedChips.push(extra);
+      const roomType = getSelectedRoomType();
+      const selectedChips = getSelectedFeatures();
 
       if (!city) {
         toast("请先输入城市（如：上海、青岛）");
@@ -1083,38 +1303,37 @@
       const area = document.getElementById("hotelResultsArea");
       const btn = document.getElementById("btnAiHotel");
       btn.disabled = true;
-      area.innerHTML = '<div class="card loading-box">🔍 正在检索真实酒店、核实硬设施并准备跨平台比价入口…</div>';
+      area.innerHTML = `<div class="card loading-box">🔍 正在按「${esc(roomType)}」+ 硬性设施筛选真实酒店…</div>`;
 
       try {
         const searchSeed = [kw, selectedChips.join(" "), "酒店"].filter(Boolean).join(" ");
         const amapPois = await callAmapPoi(city, searchSeed, "100000");
         const poiContext = amapPois.length
-          ? ("【高德官方实测候选酒店列表（优先从中筛选并保留精准名称与经纬度）】：\n" + JSON.stringify(amapPois))
-          : "（未提供高德 POI 列表，请通过联网搜索核实真实存在的官方酒店标准全称，严禁编造不存在的酒店或假经纬度）";
+          ? ("【高德官方实测候选酒店列表（优先从中筛选并保留官方全称）】：\n" + JSON.stringify(amapPois))
+          : "（未配置高德 Key，请核实真实存在的官方酒店标准全称，严禁编造不存在的酒店）";
 
-        const sys = `你是严谨的酒店硬设施核验与跨平台比价专家。
+        const sys = `你是严谨的酒店房型与硬设施核验专家。
 铁律：
-1. 零编造红线：酒店名称必须真实存在；硬条件（如洗衣机/棋牌室/海景房等）没有就是没有，查不到就标❓待核实，绝不瞎编凑数！
-   - 洗衣机必须区分「客房独立洗衣机」与「公区自助洗衣房」；
-   - 棋牌室必须区分「房内麻将房」与「公区收费棋牌室」；
-   - 海景房必须区分「一线正海景」与「侧海景/部分海景」。
-2. 仅输出严格合法的 JSON（不要输出多余解释），结构如下：
+1. 零编造红线：酒店必须真实存在；房型（如单人间/双人间/家庭房/套房）和硬条件（洗衣机/棋牌室/海景房等）没有就是没有，查不到就标❓待核实，绝不瞎编！
+   - 洗衣机区分「客房独立洗衣机」与「公区自助洗衣房」；
+   - 棋牌室区分「房内麻将房」与「公区收费棋牌室」；
+   - 海景房区分「一线正海景」与「侧海景/部分海景」；
+   - 家庭房/单人间/双人间需说明该店通常对应的具体房型名（如家庭亲子房、高级双床房、大床房）。
+2. 仅输出严格合法的 JSON：
 {
-  "summary": "一句话总结筛选情况与比价省钱建议（若没找到完全满足硬条件的店请直说）",
+  "summary": "一句话总结筛选情况（没找到完全满足条件的请直说）",
   "hotels": [
     {
       "name": "高德/携程能一搜即准的官方酒店全称",
       "address": "商圈或简短地址",
-      "refPrice": "公开参考起价如 ¥350起 或 实时价点下方查看",
-      "lon": "若有高德实测经度则原样填入否则留空字符串",
-      "lat": "若有高德实测纬度则原样填入否则留空字符串",
-      "checks": ["✅ 公区免费自助洗衣房(带烘干)", "⚠️ 侧海景(需选高楼层)", "❓ 棋牌室未查到明确标注，需看设施栏"],
-      "tip": "平台比价提醒（如88VIP看飞猪、黑钻看携程、高德看5台聚合底价）"
+      "refPrice": "公开参考起价如 ¥350起",
+      "checks": ["🛏️ 对应房型: 亲子家庭房(1大1小床)", "✅ 公区免费自助洗衣房", "❓ 棋牌室未查到明确标注"],
+      "tip": "点下方绿色按钮即可自动跳进各App查这家店该房型的真实价格"
     }
   ]
 }`;
 
-        const usr = `城市：${city}\n商圈或品牌偏好：${kw || "不限"}\n必须核实的硬性条件：${selectedChips.length ? selectedChips.join("、") : "性价比高、口碑稳定"}\n${poiContext}`;
+        const usr = `城市：${city}\n商圈或品牌偏好：${kw || "不限"}\n目标房型：${roomType}\n入住~离店：${document.getElementById("hCheckIn").value} ~ ${document.getElementById("hCheckOut").value}\n必须核实的硬性条件：${selectedChips.length ? selectedChips.join("、") : "口碑稳定、性价比高"}\n${poiContext}`;
         const raw = await callAiModel({ systemPrompt: sys, userPrompt: usr, enableSearch: true });
         const parsed = extractJson(raw);
 
@@ -1126,25 +1345,25 @@
         area.innerHTML = "";
         const sumCard = document.createElement("div");
         sumCard.className = "winner-box";
-        sumCard.innerHTML = `<div class="winner-title">💡 筛选与比价建议</div><div style="font-size:13px;">${esc(parsed.summary || "")}</div>`;
+        sumCard.innerHTML = `<div class="winner-title">💡 候选酒店筛选结果（目标：${esc(roomType)}）</div><div style="font-size:13px;">${esc(parsed.summary || "")}</div>`;
         area.appendChild(sumCard);
 
         parsed.hotels.forEach((h) => {
           const box = document.createElement("div");
           box.className = "result-hotel";
           const tagsHtml = (Array.isArray(h.checks) ? h.checks : []).map((t) => {
-            const cls = t.includes("✅") ? "ftag ok" : (t.includes("⚠️") || t.includes("❓") ? "ftag warn" : "ftag");
+            const cls = (t.includes("✅") || t.includes("🛏️")) ? "ftag ok" : (t.includes("⚠️") || t.includes("❓") ? "ftag warn" : "ftag");
             return `<span class="${cls}">${esc(t)}</span>`;
           }).join("");
 
           box.innerHTML = `
             <div class="hotel-head">
               <div class="hotel-name selectable">${esc(h.name)}</div>
-              <div class="hotel-price">${esc(h.refPrice || "点下方看实时价")}</div>
+              <div class="hotel-price">${esc(h.refPrice || "点下方自动查实价")}</div>
             </div>
             <div class="hotel-addr">${esc(h.address || city)}</div>
             <div class="tag-list">${tagsHtml}</div>
-            <div class="hint" style="margin-bottom:6px;">📌 ${esc(h.tip || "先点高德一次看齐5家报价，再挑最低2家看会员券后价")}</div>
+            <div class="hint" style="margin-bottom:8px;">📌 ${esc(h.tip || "")}</div>
             <div class="hotel-launch-slot"></div>
           `;
           area.appendChild(box);
@@ -1152,8 +1371,7 @@
             box.querySelector(".hotel-launch-slot"),
             () => city,
             () => h.name,
-            h.lon || "",
-            h.lat || ""
+            true
           );
         });
       } catch (e) {
@@ -1178,18 +1396,18 @@
 
       preview.src = dataUrl;
       preview.classList.remove("hidden");
-      area.innerHTML = `<div class="card loading-box">📸 已高清拼接 ${count} 张截图，AI 正在逐项拆解原价、打包费、配送费、神券与隐藏搭售…</div>`;
+      area.innerHTML = `<div class="card loading-box">📸 已高清拼接 ${count} 张页面，DeepSeek / AI 正在拆解实付价与隐藏附加费…</div>`;
       btn.disabled = true;
 
       try {
-        const sys = `你是跨平台结算页截图核价裁判。用户上传了拼接在一起的多平台截图（顶部标有 截图 #1、截图 #2...）。
-请严格核对每张图中的：平台名称、商家/酒店/航班名称、规格/分量/含早/取消政策是否一致、商品原价、打包费/税费/机建燃油、配送费、满减/神券/红包、默认勾选的额外收费（如准时宝、航意险、延误险、抢票加速包）、最终实付总价。
+        const sys = `你是跨平台结算页截图核价裁判。用户上传了拼接的多平台截图。
+请严格核对每张图中的：平台名称、商家/酒店/航班名称、房型(单人间/双人间/家庭房)/分量/含早/取消政策是否一致、原价、打包费/税费/机建燃油、配送费、满减/神券/红包、默认勾选附加费（如准时宝、航意险、延误险、抢票加速包）、最终实付总价。
 严禁瞎猜看不清的数字！仅输出严格合法的 JSON：
 {
-  "winner": "一句话结论：哪家最划算、最终实付多少、比最贵省多少、是否有规格不一致警告",
+  "winner": "一句话结论：哪家最划算、最终实付多少、比最贵省多少、是否有房型/规格不一致警告",
   "rows": [
     {
-      "platform": "平台名(如美团/饿了么/京东/携程/飞猪)",
+      "platform": "平台名",
       "finalPrice": "¥24.5",
       "breakdown": "菜¥34+包¥2+配¥0-券¥11.5",
       "trap": "无附加费 / ⚠️默认勾了¥0.8准时宝 / ⚠️不含早不可退"
@@ -1217,7 +1435,6 @@
             <td>${esc(r.trap)}</td>
           </tr>
         `).join("");
-
         const tipsHtml = (Array.isArray(parsed.tips) ? parsed.tips : []).map((t) => `<li>${esc(t)}</li>`).join("");
 
         area.innerHTML = `
@@ -1242,11 +1459,8 @@
     };
 
     document.getElementById("btnPickShots").addEventListener("click", () => {
-      if (hasNative) {
-        window.AndroidBridge.pickScreenshots();
-      } else {
-        toast("请在安卓 App 内使用系统相册多图选择");
-      }
+      if (hasNative) window.AndroidBridge.pickScreenshots();
+      else toast("请在安卓 App 内使用系统相册多图选择");
     });
 
     // ==================== Feature 3: Xiaohongshu Route & Amap Navigation ====================
@@ -1263,8 +1477,8 @@
 
       const modeMap = {
         walk: { label: "步行 Citywalk", t: "2", rule: "单段控制在0.5~2km，穿插咖啡/正餐歇脚点" },
-        ride: { label: "骑车/共享单车", t: "3", rule: "单段1.5~5km，优先滨江/林荫道，必须标出步行街禁骑或轮渡过江提示" },
-        car: { label: "开车自驾", t: "0", rule: "按片区集中停车，必须标出市中心限行/外牌政策与推荐停车场" }
+        ride: { label: "骑车/共享单车", t: "3", rule: "单段1.5~5km，优先滨江/林荫道，标出步行街禁骑或轮渡过江提示" },
+        car: { label: "开车自驾", t: "0", rule: "按片区集中停车，标出市中心限行/外牌政策与推荐停车场" }
       };
       const mInfo = modeMap[mode] || modeMap.walk;
 
@@ -1276,9 +1490,9 @@
       try {
         const sys = `你是本地旅游攻略去水专家与高德地图动线规划师。
 要求：
-1. 综合小红书、大众点评最新高赞打卡路线，剔除软广照骗和跨区绕路点，绝对不走回头路！
+1. 综合小红书、大众点评高赞打卡路线，剔除软广照骗和跨区绕路点，绝对不走回头路！
 2. 强制核查需提前预约、周一闭馆、最佳拍照/亮灯时段，以及${mInfo.label}专属注意事项（${mInfo.rule}）。
-3. 每个站点的 name 必须是高德地图能一搜即准的官方标准 POI 全称（如“武康大楼”“外滩观景平台”，不要带括号解释）。
+3. 每个站点的 name 必须是高德地图能一搜即准的官方标准 POI 全称。
 4. 仅输出严格合法的 JSON：
 {
   "overview": "行程总览与避雷/限行/预约核心提醒",
@@ -1301,7 +1515,6 @@
           return;
         }
 
-        // If Amap Key exists, resolve verified GCJ-02 coordinates for each stop!
         const amapKey = getPref("amap_key", "").trim();
         if (amapKey) {
           for (let i = 0; i < parsed.stops.length; i++) {
@@ -1357,7 +1570,7 @@
                 + "&dname=" + encodeURIComponent(s.name)
                 + "&dev=0&t=" + mInfo.t + "&sourceApplication=TravelCompare";
             } else {
-              scheme = "androidamap://keywordNavi?sourceApplication=TravelCompare&keyword=" + encodeURIComponent(s.name) + "&style=2";
+              scheme = "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encodeURIComponent(city + " " + s.name) + "&dev=0";
             }
             const fallback = "https://uri.amap.com/search?keyword=" + encodeURIComponent(s.name) + "&city=" + encodeURIComponent(city) + "&callnative=1&src=TravelCompare";
             openNativeApp(scheme, "com.autonavi.minimap", fallback, s.name, "高德地图");
@@ -1372,7 +1585,7 @@
           stayCard.innerHTML = `
             <div class="card-title">🏨 顺路住宿联动比价</div>
             <div class="hint">按此动线住在 <b>${esc(parsed.stayArea)}</b> 最省交通时间：</div>
-            <button class="btn-primary">去筛「${esc(parsed.stayArea)}」的酒店并跨平台比价 →</button>
+            <button class="btn-primary">去筛「${esc(parsed.stayArea)}」的酒店并跨 App 比价 →</button>
           `;
           stayCard.querySelector("button").addEventListener("click", () => {
             document.getElementById("hCity").value = city;
@@ -1389,6 +1602,7 @@
     });
 
     // Boot
+    initDates();
     initSettings();
     initDirectGrids();
   </script>
