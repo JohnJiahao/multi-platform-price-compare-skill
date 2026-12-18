@@ -692,6 +692,7 @@ public class CompareAccessibilityService extends AccessibilityService {
         }
     }
 
+    @android.annotation.TargetApi(30)
     private Bitmap captureScreenBitmap(final int targetWidth) {
         if (Build.VERSION.SDK_INT < 30) {
             return null;

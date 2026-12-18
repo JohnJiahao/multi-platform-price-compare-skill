@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:accessibilityEventTypes="typeWindowStateChanged|typeWindowContentChanged"
     android:accessibilityFeedbackType="feedbackGeneric"
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
@@ -7,4 +8,5 @@
     android:canRetrieveWindowContent="true"
     android:canTakeScreenshots="true"
     android:description="@string/acc_service_desc"
-    android:notificationTimeout="120" />
+    android:notificationTimeout="120"
+    tools:targetApi="30" />
