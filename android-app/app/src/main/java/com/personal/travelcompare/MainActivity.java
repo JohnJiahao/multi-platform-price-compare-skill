@@ -809,25 +809,16 @@ public class MainActivity extends Activity {
         public String getInstalledAppsJson() {
             JSONObject obj = new JSONObject();
             String[][] checks = {
-                    {"amap", "com.autonavi.minimap"},
-                    {"meituan", "com.sankuai.meituan"},
-                    {"ctrip", "ctrip.android.view"},
-                    {"fliggy", "com.taobao.trip|com.taobao.taobao"},
-                    {"tongcheng", "com.tongcheng.android"},
-                    {"zhixing", "com.yipiao"},
-                    {"qunar", "com.Qunar"}
+                    {"amap", "com.autonavi.minimap", "高德"},
+                    {"meituan", "com.sankuai.meituan", "美团"},
+                    {"ctrip", "ctrip.android.view", "携程"},
+                    {"fliggy", "com.taobao.trip|com.taobao.taobao", "飞猪|淘宝"},
+                    {"tongcheng", "com.tongcheng.android", "同程"},
+                    {"zhixing", "com.yipiao|com.suanya.zhixing", "智行"},
+                    {"qunar", "com.Qunar", "去哪儿"}
             };
             for (String[] pair : checks) {
-                boolean found = false;
-                for (String single : pair[1].split("\\|")) {
-                    try {
-                        if (getPackageManager().getLaunchIntentForPackage(single.trim()) != null) {
-                            found = true;
-                            break;
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
+                boolean found = AppResolver.resolve(MainActivity.this, pair[1], pair[2]) != null;
                 try {
                     obj.put(pair[0], found);
                 } catch (Exception ignored) {

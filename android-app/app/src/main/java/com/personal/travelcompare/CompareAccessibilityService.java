@@ -230,6 +230,10 @@ public class CompareAccessibilityService extends AccessibilityService {
                 city = task.optString("city", "").trim();
                 hotel = task.optString("hotel", "").trim();
                 roomType = task.optString("roomType", "双人间/双床房").trim();
+                String windowReq = task.optString("windowReq", "不限").trim();
+                if (!windowReq.isEmpty() && !"不限".equals(windowReq)) {
+                    roomType = roomType + "·" + windowReq;
+                }
                 checkIn = task.optString("checkIn", "").trim();
                 checkOut = task.optString("checkOut", "").trim();
                 features = task.optString("features", "").trim();
@@ -251,8 +255,10 @@ public class CompareAccessibilityService extends AccessibilityService {
                     String appName = appSpec.optString("name", "平台" + (i + 1));
                     String pkgSpec = appSpec.optString("pkg", "");
                     String schemeSpec = appSpec.optString("scheme", "");
+                    String labelSpec = appSpec.optString("labels", "");
+                    String appHint = appSpec.optString("hint", "");
 
-                    String installedPkg = resolveInstalledPackage(pkgSpec);
+                    String installedPkg = AppResolver.resolve(this, pkgSpec, labelSpec);
                     if (installedPkg == null) {
                         AppCapture skip = new AppCapture();
                         skip.platform = appName;
@@ -284,7 +290,7 @@ public class CompareAccessibilityService extends AccessibilityService {
                     sleepInterruptible(3000);
                     AppCapture result = inspectSingleApp(
                             prefs, appName, installedPkg, city, hotel, roomType,
-                            checkIn, checkOut, features, screenW, screenH, i + 1, apps.length());
+                            checkIn, checkOut, features, screenW, screenH, appHint);
                     captures.add(result);
                 }
 
@@ -309,7 +315,7 @@ public class CompareAccessibilityService extends AccessibilityService {
     private AppCapture inspectSingleApp(SharedPreferences prefs, String appName, String pkg,
                                         String city, String hotel, String roomType,
                                         String checkIn, String checkOut, String features,
-                                        int screenW, int screenH, int appIdx, int appTotal) {
+                                        int screenW, int screenH, String appHint) {
         AppCapture cap = new AppCapture();
         cap.platform = appName;
         cap.pkg = pkg;
@@ -324,7 +330,7 @@ public class CompareAccessibilityService extends AccessibilityService {
         Bitmap lastBmp = null;
         String historyLog = "";
 
-        int maxSteps = 6;
+        int maxSteps = 10;
         for (int step = 1; step <= maxSteps; step++) {
             waitIfPaused();
             if (cancelled) break;
@@ -354,6 +360,8 @@ public class CompareAccessibilityService extends AccessibilityService {
             String sys = "你是安卓旅游App自动查价导航员。用户只查询酒店价格，绝不下订单付款，绝不触碰任何验证码！\n"
                     + "如果画面出现滑块验证码、图形验证码或强制登录阻断，必须返回 action=\"NEED_HUMAN\"。\n"
                     + "请结合当前屏幕截图与UI节点树，执行下一步以查到目标酒店指定房型的真实价格。\n"
+                    + "窗户规则：若要求「必须有窗」，必须排除标注无窗/内窗/暗窗/走廊窗的房型；roomMatched 中务必写明窗户情况(有窗/无窗/内窗/未标注)。\n"
+                    + "若当前停在首页/非酒店页面，请严格按「该App操作指引」逐步进入酒店频道再搜索。\n"
                     + "优先使用节点列表中的 nodeId 点击或输入；若目标元素不在节点树中（如内嵌网页/自绘卡片），使用 0~1000 归一化坐标 normX, normY。\n"
                     + "只输出一行合法JSON，格式任选其一：\n"
                     + "1. 点击元素(进入酒店频道/点搜索框/点目标酒店进入房型列表/切换单双人或家庭房标签/关广告弹窗)：\n"
@@ -370,8 +378,9 @@ public class CompareAccessibilityService extends AccessibilityService {
                     + "   {\"action\":\"NOT_FOUND\",\"reason\":\"无此店或对应房型满房\"}";
 
             String usr = String.format(
-                    "当前App：%s (第 %d/%d 步)\n目标城市：%s\n目标酒店/商圈：%s\n要求房型：%s\n入住~离店：%s ~ %s\n附加设施要求：%s\n前序动作记录：%s\n\n当前屏幕UI节点列表(格式: [nodeId] 类型 \"文本\" 归一化坐标(normX,normY))：\n%s",
-                    appName, step, maxSteps, city, searchWord, roomType,
+                    "当前App：%s (第 %d/%d 步)\n该App操作指引：%s\n目标城市：%s\n目标酒店/商圈：%s\n要求房型：%s\n入住~离店：%s ~ %s\n附加设施要求：%s\n前序动作记录：%s\n\n当前屏幕UI节点列表(格式: [nodeId] 类型 \"文本\" 归一化坐标(normX,normY))：\n%s",
+                    appName, step, maxSteps, appHint == null || appHint.isEmpty() ? "进入酒店频道搜索目标酒店并查看房型" : appHint,
+                    city, searchWord, roomType,
                     checkIn.isEmpty() ? "近期默认" : checkIn,
                     checkOut.isEmpty() ? "次日" : checkOut,
                     features.isEmpty() ? "无特殊" : features,
@@ -573,11 +582,42 @@ public class CompareAccessibilityService extends AccessibilityService {
         }
     }
 
+    /** 手势执行期间让悬浮状态条「不可触摸」，避免挡住目标 App 顶部搜索框导致点击失效 */
+    private void setOverlayTouchable(final boolean touchable) {
+        final CountDownLatch l = new CountDownLatch(1);
+        mainHandler.post(() -> {
+            try {
+                if (overlayBar != null && windowManager != null) {
+                    WindowManager.LayoutParams lp = (WindowManager.LayoutParams) overlayBar.getLayoutParams();
+                    if (touchable) {
+                        lp.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                    } else {
+                        lp.flags |= WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;
+                    }
+                    windowManager.updateViewLayout(overlayBar, lp);
+                }
+            } catch (Exception ignored) {
+            }
+            l.countDown();
+        });
+        try {
+            l.await(600, TimeUnit.MILLISECONDS);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void dispatchAndWait(GestureDescription g, long extraMs) {
+        setOverlayTouchable(false);
+        dispatchGesture(g, null, null);
+        sleepInterruptible(extraMs);
+        setOverlayTouchable(true);
+    }
+
     private void performTap(int x, int y) {
         Path p = new Path();
         p.moveTo(x, y);
         GestureDescription.StrokeDescription stroke = new GestureDescription.StrokeDescription(p, 0, 85);
-        dispatchGesture(new GestureDescription.Builder().addStroke(stroke).build(), null, null);
+        dispatchAndWait(new GestureDescription.Builder().addStroke(stroke).build(), 300);
     }
 
     private void performSwipeDown(int screenW, int screenH) {
@@ -586,7 +626,7 @@ public class CompareAccessibilityService extends AccessibilityService {
         p.moveTo(cx, (int) (screenH * 0.74f));
         p.lineTo(cx, (int) (screenH * 0.28f));
         GestureDescription.StrokeDescription stroke = new GestureDescription.StrokeDescription(p, 0, 380);
-        dispatchGesture(new GestureDescription.Builder().addStroke(stroke).build(), null, null);
+        dispatchAndWait(new GestureDescription.Builder().addStroke(stroke).build(), 600);
     }
 
     private void performTypeText(int nodeId, int fallbackX, int fallbackY, String text, Map<Integer, NodeEntry> nodeMap) {
@@ -823,6 +863,7 @@ public class CompareAccessibilityService extends AccessibilityService {
                 try {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(trimmed));
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    i.setPackage(installedPkg); // 只在目标App里打开，防止被其他App抢走
                     startActivity(i);
                     return true;
                 } catch (Exception ignored) {

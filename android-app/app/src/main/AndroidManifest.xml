@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 个人自用：用于可靠识别手机里已装的高德/智行/淘宝等 App（不上架应用商店） -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" />
 
     <!-- Android 11+ 包可见性声明：检测并拉起本机已装的出行与外卖 App -->
     <queries>
