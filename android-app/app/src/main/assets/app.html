@@ -332,7 +332,7 @@
 
   <!-- Top Header -->
   <div class="topbar">
-    <div class="topbar-title">智比出行 · 个人纯净版</div>
+    <div class="topbar-title">智比出行 v1.1 · 同屏真搜版</div>
     <div class="topbar-badge" id="apiStatusBadge">检查配置中</div>
   </div>
 
@@ -365,8 +365,8 @@
       </div>
 
       <div class="card">
-        <div class="card-title">⚡ 已知店名？直接一键拉起各平台 App</div>
-        <div class="hint">自动带入/复制上方输入的「城市+店名」，原生拉起手机已装 App（永不被拦截）：</div>
+        <div class="card-title">⚡ 已知店名？App 内直接多平台自动搜价对比</div>
+        <div class="hint">无需一个个跳软件粘贴！点绿色主按钮直接在 App 内同时带词搜高德/携程/同程/聚合价并一键抓屏让 AI 算谁最便宜：</div>
         <div id="directHotelApps"></div>
       </div>
 
@@ -604,6 +604,9 @@
       document.querySelectorAll(".nav-item").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
       document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + tab));
     }
+    window.__switchToShotTab = function () {
+      switchTab("shot");
+    };
     document.querySelectorAll(".nav-item").forEach((b) => {
       b.addEventListener("click", () => switchTab(b.dataset.tab));
     });
@@ -621,79 +624,196 @@
       c.addEventListener("click", () => c.classList.toggle("selected"));
     });
 
-    // ==================== Platform Native Launchers ====================
+    // ==================== In-App Workbench & Platform Native Launchers ====================
+    function openHotelWorkbench(city, name) {
+      const full = [city, name].filter(Boolean).join(" ").trim();
+      if (!full) {
+        toast("请先在上方输入城市或酒店名称");
+        return;
+      }
+      const encFull = encodeURIComponent(full);
+      const encName = encodeURIComponent(name || full);
+      const encCity = encodeURIComponent(city || "");
+
+      const tabs = [
+        {
+          name: "🗺️ 高德5台聚合",
+          url: "https://uri.amap.com/search?keyword=" + encName + "&city=" + encCity + "&callnative=0&src=TravelCompare",
+          scheme: "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encFull + "&dev=0",
+          pkg: "com.autonavi.minimap"
+        },
+        {
+          name: "🔎 百度多台比价卡",
+          url: "https://m.baidu.com/s?word=" + encodeURIComponent(full + " 酒店预订价格"),
+          scheme: "",
+          pkg: ""
+        },
+        {
+          name: "🐬 携程自动搜",
+          url: "https://m.ctrip.com/html5/hotel/list?keyword=" + encFull,
+          scheme: "ctrip://wireless?page=hotelList&keyword=" + encName,
+          pkg: "ctrip.android.view"
+        },
+        {
+          name: "🐟 同程自动搜",
+          url: "https://m.ly.com/hotel/list?keyword=" + encFull,
+          scheme: "tly://hotel/list?keyword=" + encName,
+          pkg: "com.tongcheng.android"
+        },
+        {
+          name: "🌐 必应比价卡",
+          url: "https://cn.bing.com/search?q=" + encodeURIComponent(full + " 酒店预订价格 携程 美团 飞猪"),
+          scheme: "",
+          pkg: ""
+        }
+      ];
+
+      if (hasNative && window.AndroidBridge.openCompareWorkbench) {
+        window.AndroidBridge.openCompareWorkbench(full, JSON.stringify(tabs));
+      } else {
+        window.open(tabs[0].url, "_blank");
+      }
+    }
+
+    function openTripWorkbench(tripStr) {
+      if (!tripStr) {
+        toast("请先输入出发地与目的地");
+        return;
+      }
+      const enc = encodeURIComponent(tripStr);
+      const tabs = [
+        {
+          name: "🔎 机票/高铁比价卡",
+          url: "https://m.baidu.com/s?word=" + encodeURIComponent(tripStr + " 机票 高铁 价格查询"),
+          scheme: "",
+          pkg: ""
+        },
+        {
+          name: "🚆 12306官方",
+          url: "https://kyfw.12306.cn/otn/leftTicket/init",
+          scheme: "cn.12306://",
+          pkg: "com.MobileTicket"
+        },
+        {
+          name: "🌐 必应航班比价",
+          url: "https://cn.bing.com/search?q=" + encodeURIComponent(tripStr + " 机票价格 携程 飞猪 同程"),
+          scheme: "",
+          pkg: ""
+        },
+        {
+          name: "🐬 携程机火H5",
+          url: "https://m.ctrip.com/html5/flight/",
+          scheme: "",
+          pkg: "ctrip.android.view"
+        },
+        {
+          name: "🐟 同程机火H5",
+          url: "https://m.ly.com/flight/",
+          scheme: "",
+          pkg: "com.tongcheng.android"
+        }
+      ];
+      if (hasNative && window.AndroidBridge.openCompareWorkbench) {
+        window.AndroidBridge.openCompareWorkbench(tripStr, JSON.stringify(tabs));
+      } else {
+        window.open(tabs[0].url, "_blank");
+      }
+    }
+
     function renderHotelLaunchGrid(container, getCityFn, getNameFn, lon, lat) {
       const wrap = document.createElement("div");
       wrap.className = "app-grid";
 
       const buttons = [
         {
-          label: "🗺️ 高德地图（一页看携程/飞猪/美团/同程/去哪儿 5 家实时价）",
+          label: "⚡ App 内同屏自动搜 5 台价格 & 一键 AI 比价",
+          workbench: true,
+          onClick: () => openHotelWorkbench(getCityFn(), getNameFn())
+        },
+        {
+          label: "🗺️ 直开高德 App 看 5 台实时聚合价（直搜店名）",
           wide: true,
           onClick: () => {
             const city = getCityFn();
             const name = getNameFn() || city || "酒店";
+            const full = [city, getNameFn()].filter(Boolean).join(" ") || "酒店";
+            const encFull = encodeURIComponent(full);
             const encName = encodeURIComponent(name);
             const encCity = encodeURIComponent(city);
-            let scheme = "";
-            if (lon && lat) {
-              scheme = "androidamap://viewMap?sourceApplication=TravelCompare&poiname=" + encName + "&lat=" + lat + "&lon=" + lon + "&dev=0";
-            } else {
-              scheme = "androidamap://keywordNavi?sourceApplication=TravelCompare&keyword=" + encName + "&style=2";
-            }
+            // 使用高德官方 POI 搜索协议直接定位酒店比价卡片（不再误进导航模式）
+            const scheme = "androidamap://poi?sourceApplication=TravelCompare&keywords=" + encFull + "&dev=0";
             const fallback = "https://uri.amap.com/search?keyword=" + encName + "&city=" + encCity + "&callnative=1&src=TravelCompare";
-            openNativeApp(scheme, "com.autonavi.minimap", fallback, name, "高德地图");
+            openNativeApp(scheme, "com.autonavi.minimap", fallback, full, "高德地图");
           }
         },
         {
           label: "🦘 美团直搜",
           onClick: () => {
-            const name = getNameFn() || getCityFn();
-            const scheme = name ? ("imeituan://www.meituan.com/hotel/search?q=" + encodeURIComponent(name)) : "";
-            openNativeApp(scheme, "com.sankuai.meituan", "https://i.meituan.com/", name, "美团");
+            const city = getCityFn();
+            const name = getNameFn() || city;
+            const full = [city, getNameFn()].filter(Boolean).join(" ");
+            const scheme = full
+              ? ("imeituan://www.meituan.com/hotel/search?q=" + encodeURIComponent(name) + "||imeituan://www.meituan.com/search?q=" + encodeURIComponent(full))
+              : "";
+            openNativeApp(scheme, "com.sankuai.meituan", "https://i.meituan.com/", full, "美团");
           }
         },
         {
-          label: "🐬 携程旅行",
-          onClick: () => {
-            const name = getNameFn() || getCityFn();
-            openNativeApp("", "ctrip.android.view", "https://m.ctrip.com/", name, "携程旅行");
-          }
-        },
-        {
-          label: "🐷 飞猪/淘宝",
+          label: "🐷 飞猪/淘宝直搜",
           onClick: () => {
             const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
-            const scheme = full ? ("taobao://s.taobao.com?q=" + encodeURIComponent(full + " 飞猪酒店")) : "";
+            const scheme = full
+              ? ("fliggy://market.m.taobao.com/app/fle/hotel-list/home/index.html?keyword=" + encodeURIComponent(full)
+                + "||taobao://s.taobao.com?q=" + encodeURIComponent(full + " 飞猪酒店"))
+              : "";
             openNativeApp(scheme, "com.taobao.trip|com.taobao.taobao", "https://www.fliggy.com/", full, "飞猪/淘宝");
           }
         },
         {
-          label: "🚄 智行出行",
+          label: "🐬 携程直搜/复制",
+          onClick: () => {
+            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
+            const scheme = full ? ("ctrip://wireless?page=hotelList&keyword=" + encodeURIComponent(full)) : "";
+            openNativeApp(scheme, "ctrip.android.view", "https://m.ctrip.com/html5/hotel/list?keyword=" + encodeURIComponent(full), full, "携程旅行");
+          }
+        },
+        {
+          label: "🚄 智行(复制+打开)",
           onClick: () => {
             const name = getNameFn() || getCityFn();
             openNativeApp("", "com.yipiao", "https://www.suanya.com/", name, "智行出行");
           }
         },
         {
-          label: "🐟 同程旅行",
+          label: "🐟 同程直搜/复制",
           onClick: () => {
-            const name = getNameFn() || getCityFn();
-            openNativeApp("", "com.tongcheng.android", "https://m.ly.com/", name, "同程旅行");
+            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
+            const scheme = full ? ("tly://hotel/list?keyword=" + encodeURIComponent(full)) : "";
+            openNativeApp(scheme, "com.tongcheng.android", "https://m.ly.com/hotel/list?keyword=" + encodeURIComponent(full), full, "同程旅行");
           }
         },
         {
-          label: "🐪 去哪儿",
+          label: "🐪 去哪儿直搜/复制",
           onClick: () => {
-            const name = getNameFn() || getCityFn();
-            openNativeApp("", "com.Qunar", "https://m.qunar.com/", name, "去哪儿旅行");
+            const full = [getCityFn(), getNameFn()].filter(Boolean).join(" ");
+            const scheme = full ? ("qunarays://hotel/search?keyword=" + encodeURIComponent(full)) : "";
+            openNativeApp(scheme, "com.Qunar", "https://m.qunar.com/", full, "去哪儿旅行");
           }
         }
       ];
 
       buttons.forEach((b) => {
         const btn = document.createElement("button");
-        btn.className = "app-btn" + (b.wide ? " amap-wide" : "");
+        if (b.workbench) {
+          btn.className = "app-btn amap-wide";
+          btn.style.background = "linear-gradient(135deg, #00b578 0%, #009a66 100%)";
+          btn.style.borderColor = "#009a66";
+          btn.style.color = "#ffffff";
+          btn.style.fontSize = "14px";
+          btn.style.padding = "12px 10px";
+        } else {
+          btn.className = "app-btn" + (b.wide ? " amap-wide" : "");
+        }
         btn.textContent = b.label;
         btn.addEventListener("click", b.onClick);
         wrap.appendChild(btn);
@@ -718,18 +838,34 @@
         const dt = document.getElementById("tDate").value.trim();
         return [o && d ? (o + "到" + d) : (o || d), dt].filter(Boolean).join(" ");
       };
+
+      const wbBtn = document.createElement("button");
+      wbBtn.className = "app-btn amap-wide";
+      wbBtn.style.background = "linear-gradient(135deg, #00b578 0%, #009a66 100%)";
+      wbBtn.style.borderColor = "#009a66";
+      wbBtn.style.color = "#ffffff";
+      wbBtn.style.fontSize = "14px";
+      wbBtn.style.padding = "12px 10px";
+      wbBtn.textContent = "⚡ App 内同屏自动搜机票/高铁 & 一键 AI 比价";
+      wbBtn.addEventListener("click", () => openTripWorkbench(getTripStr()));
+      tripWrap.appendChild(wbBtn);
+
       [
-        { label: "🚆 铁路 12306（火车票官方基准价）", wide: true, pkg: "com.MobileTicket", web: "https://kyfw.12306.cn/otn/leftTicket/init", name: "铁路12306" },
-        { label: "🐬 携程机票/火车", pkg: "ctrip.android.view", web: "https://m.ctrip.com/", name: "携程旅行" },
-        { label: "🐷 飞猪/淘宝", pkg: "com.taobao.trip|com.taobao.taobao", web: "https://www.fliggy.com/", name: "飞猪/淘宝" },
-        { label: "🚄 智行出行", pkg: "com.yipiao", web: "https://www.suanya.com/", name: "智行出行" },
-        { label: "🐟 同程旅行", pkg: "com.tongcheng.android", web: "https://m.ly.com/", name: "同程旅行" },
-        { label: "🐪 去哪儿", pkg: "com.Qunar", web: "https://m.qunar.com/", name: "去哪儿旅行" }
+        { label: "🚆 铁路 12306（火车票官方基准价）", wide: true, scheme: "cn.12306://", pkg: "com.MobileTicket", web: "https://kyfw.12306.cn/otn/leftTicket/init", name: "铁路12306" },
+        { label: "🐬 携程机票/火车", scheme: "", pkg: "ctrip.android.view", web: "https://m.ctrip.com/", name: "携程旅行" },
+        { label: "🐷 飞猪/淘宝直搜", scheme: "AUTO_TAOBAO", pkg: "com.taobao.trip|com.taobao.taobao", web: "https://www.fliggy.com/", name: "飞猪/淘宝" },
+        { label: "🚄 智行出行", scheme: "", pkg: "com.yipiao", web: "https://www.suanya.com/", name: "智行出行" },
+        { label: "🐟 同程旅行", scheme: "", pkg: "com.tongcheng.android", web: "https://m.ly.com/", name: "同程旅行" },
+        { label: "🐪 去哪儿", scheme: "", pkg: "com.Qunar", web: "https://m.qunar.com/", name: "去哪儿旅行" }
       ].forEach((p) => {
         const btn = document.createElement("button");
         btn.className = "app-btn" + (p.wide ? " amap-wide" : "");
         btn.textContent = p.label;
-        btn.addEventListener("click", () => openNativeApp("", p.pkg, p.web, getTripStr(), p.name));
+        btn.addEventListener("click", () => {
+          const ts = getTripStr();
+          const sc = p.scheme === "AUTO_TAOBAO" && ts ? ("taobao://s.taobao.com?q=" + encodeURIComponent(ts + " 飞猪机票")) : p.scheme;
+          openNativeApp(sc, p.pkg, p.web, ts, p.name);
+        });
         tripWrap.appendChild(btn);
       });
       document.getElementById("directTripApps").appendChild(tripWrap);
@@ -743,7 +879,15 @@
       } else if (which === "eleme") {
         openNativeApp("", "me.ele", "", kw, "饿了么");
       } else {
-        openNativeApp("", "com.jingdong.app.mall", "", kw, "京东");
+        const jdScheme = kw
+          ? ("openapp.jdmobile://virtual?params=" + encodeURIComponent(JSON.stringify({
+              category: "jump",
+              des: "productList",
+              keyWord: kw + " 外卖",
+              from: "search"
+            })))
+          : "";
+        openNativeApp(jdScheme, "com.jingdong.app.mall", "", kw, "京东");
       }
     };
 
