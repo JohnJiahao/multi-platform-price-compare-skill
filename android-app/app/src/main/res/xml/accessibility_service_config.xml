@@ -6,7 +6,7 @@
     android:accessibilityFlags="flagDefault|flagRetrieveInteractiveWindows|flagIncludeNotImportantViews|flagReportViewIds"
     android:canPerformGestures="true"
     android:canRetrieveWindowContent="true"
-    android:canTakeScreenshots="true"
+    android:canTakeScreenshot="true"
     android:description="@string/acc_service_desc"
     android:notificationTimeout="120"
     tools:targetApi="30" />
